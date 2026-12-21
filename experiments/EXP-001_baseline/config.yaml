@@ -1,0 +1,40 @@
+# Reconstructed evaluation metadata; NOT the original resolved Hydra config.
+experiment_id: EXP-001
+run_id: EXP-001/run-01
+job_id: 4654848
+mode: pretrained_evaluation
+model:
+  id: nvidia/stt_en_fastconformer_transducer_large
+  checkpoint: checkpoints/pretrained/stt_en_fastconformer_transducer_large.nemo
+  checkpoint_sha256: 859fcd9d4d2e995b459f06e33fbf41d2feccc150029980f72bd0b9c7d41bca63
+  training: false
+  tokenizer: sentencepiece_unigram
+  vocabulary_size: 1024
+  tokenizer_source: nvidia_model_card
+data:
+  corpus: LibriSpeech
+  split: test-other
+  manifest: data/manifests/test-other.json
+  records: 2939
+evaluation:
+  script: scripts/evaluate_asr.py
+  batch_size: 16
+  decoding:
+    strategy: greedy_batch
+    max_symbols: 10
+  precision: null
+  seed: null
+  text_normalization: null
+  rtf_measurement_scope: null
+environment:
+  platform: HSE HPC
+  name: nemo312
+  python: '3.12'
+  nemo: '3.1.0+7a9b3ff'
+  nemo_commit: 7a9b3ffd953fd47e2ed011c036776a2ea9556407
+  torch: '2.11.0+cu126'
+  cuda: '12.6'
+  gpu: Tesla V100-SXM2-32GB
+provenance:
+  resolved_config_available: false
+  cluster_results: ~/codec-ssl/experiments/EXP-001_baseline/results/4654848/

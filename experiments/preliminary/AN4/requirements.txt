@@ -1,0 +1,15 @@
+# Recorded Kaggle environment; not a tested standalone install/lockfile.
+# Python 3.13.16, CUDA 13.0; see environment.json for the full recorded metadata.
+--extra-index-url https://download.pytorch.org/whl/cu130
+torch==2.11.0+cu130
+nemo_toolkit[asr] @ git+https://github.com/NVIDIA-NeMo/Speech.git@7a9b3ffd953fd47e2ed011c036776a2ea9556407
+lightning==2.6.6
+omegaconf==2.3.1
+numba==0.61.2
+numba-cuda==0.28.2
+tensorboard==2.21.0
+sentencepiece==0.2.2
+torchaudio==2.11.0+cu130
+transformers==5.20.2
+scikit-learn==1.6.1
+numpy==2.1.3

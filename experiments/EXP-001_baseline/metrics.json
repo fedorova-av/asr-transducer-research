@@ -1,0 +1,43 @@
+{
+  "runs": [
+    {
+      "run_id": "EXP-001/run-01",
+      "status": "completed",
+      "date": "2026-12-18",
+      "job_id": 4654848,
+      "seed": null,
+      "commit": null,
+      "nemo_commit": "7a9b3ffd953fd47e2ed011c036776a2ea9556407",
+      "config": "config.yaml",
+      "checkpoint": "stt_en_fastconformer_transducer_large.nemo",
+      "checkpoint_sha256": "859fcd9d4d2e995b459f06e33fbf41d2feccc150029980f72bd0b9c7d41bca63",
+      "dataset": "LibriSpeech",
+      "evaluated_split": "test-other",
+      "records": 2939,
+      "wer_percent": {
+        "test-clean": null,
+        "test-other": 3.8018455
+      },
+      "cer_percent": {
+        "test-clean": null,
+        "test-other": 1.4698011
+      },
+      "rtf": 0.00171293,
+      "rtf_split": "test-other",
+      "inference_seconds": 32.9389,
+      "throughput_realtime": 583.795,
+      "peak_gpu_gib": 1.307,
+      "peak_gpu_reserved_gib": 1.52,
+      "gpu_hours": null,
+      "failure": null,
+      "source": "HSE HPC job 4654848; results reconstructed from prior evaluation discussion, original artifacts not copied"
+    }
+  ],
+  "reference_nvidia_model_card": {
+    "wer_percent": {
+      "test-clean": 1.8,
+      "test-other": 3.8
+    },
+    "url": "https://huggingface.co/nvidia/stt_en_fastconformer_transducer_large"
+  }
+}

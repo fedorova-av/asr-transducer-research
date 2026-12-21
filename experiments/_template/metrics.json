@@ -7,11 +7,20 @@
       "commit": null,
       "config": "config.yaml",
       "checkpoint": null,
-      "wer_percent": {"test-clean": null, "test-other": null},
+      "wer_percent": {
+        "test-clean": null,
+        "test-other": null
+      },
       "rtf": null,
       "peak_gpu_gib": null,
       "gpu_hours": null,
-      "failure": null
+      "failure": null,
+      "cer_percent": {
+        "test-clean": null,
+        "test-other": null
+      },
+      "rtf_split": null,
+      "peak_gpu_reserved_gib": null
     }
   ]
 }
