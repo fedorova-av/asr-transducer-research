@@ -1,0 +1,52 @@
+{
+  "runs": [
+    {
+      "run_id": "EXP-002/run-01",
+      "status": "completed",
+      "date": "2026-12-18",
+      "job_id": 4654851,
+      "seed": null,
+      "commit": null,
+      "nemo_commit": "7a9b3ffd953fd47e2ed011c036776a2ea9556407",
+      "config": "config.yaml",
+      "checkpoint": "stt_en_fastconformer_transducer_large_ls.nemo",
+      "checkpoint_sha256": "c396af9aafb1dd5a7f3ab21542ec64e0137f537806e7a3234dcafc7f74f78ab7",
+      "dataset": "LibriSpeech",
+      "evaluated_split": "test-other",
+      "records": 2939,
+      "audio_hours": 5.341547,
+      "wer_percent": {
+        "test-clean": null,
+        "test-other": 4.990161
+      },
+      "cer_percent": {
+        "test-clean": null,
+        "test-other": 2.103696
+      },
+      "word_errors": {
+        "substitutions": 2105,
+        "deletions": 243,
+        "insertions": 264
+      },
+      "empty_predictions": 0,
+      "rtf": 0.001390774,
+      "rtf_split": "test-other",
+      "inference_seconds": 26.743984,
+      "throughput_realtime": 719.024,
+      "throughput_utterances_per_second": 109.894,
+      "peak_gpu_gib": 1.3073215,
+      "peak_gpu_reserved_gib": 1.51953125,
+      "gpu_hours": null,
+      "failure": null,
+      "source": "HSE HPC job 4654851; results reconstructed from prior evaluation discussion, original artifacts not copied"
+    }
+  ],
+  "reference_paper": {
+    "table": 4,
+    "wer_percent": {
+      "test-clean": null,
+      "test-other": 4.99
+    },
+    "url": "https://arxiv.org/abs/2305.05084"
+  }
+}

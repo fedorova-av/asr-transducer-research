@@ -77,6 +77,6 @@
 
 ## 07 · Воспроизведение
 
-[Ноутбук](02_RNNT_Experiments.ipynb) · [Конфиги](configs/) · [metrics.json](metrics.json) · [environment.json](environment.json)
+[Результаты (выполненный ноутбук)](03_AN4_Results.ipynb) · [Обучение](02_RNNT_Experiments.ipynb) · [Конфиги](configs/) · [metrics.json](metrics.json) · [environment.json](environment.json)
 
-Kaggle: GPU + Internet, `MODE = "full"`, Run All. Исходный архив: `rnnt_experiments_reports.zip`; конфиги сохранены без изменений (13/13 SHA256). Ноутбук после переноса не запускался. Веса, аудио и логи не включены.
+Kaggle: GPU + Internet, `MODE = "full"`, Run All. Исходный архив: `rnnt_experiments_reports.zip`; конфиги сохранены без изменений (13/13 SHA256). Ноутбук результатов выполнен на CPU по архивным метрикам; тренировочный ноутбук после переноса не запускался. Веса, аудио и логи не включены.

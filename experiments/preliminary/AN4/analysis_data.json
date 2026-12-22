@@ -1,0 +1,52 @@
+{
+  "archive": "rnnt_experiments_reports.zip",
+  "archive_sha256": "dbafd7c612b2c76602c0488cdbb441a1d5e5123d224365bb480696c5fa7ed9cc",
+  "dataset_splits": [
+    {
+      "split": "train",
+      "records": 849,
+      "speakers": 66,
+      "audio_seconds": 2278.7
+    },
+    {
+      "split": "validation",
+      "records": 99,
+      "speakers": 8,
+      "audio_seconds": 267.6
+    },
+    {
+      "split": "test",
+      "records": 130,
+      "speakers": 10,
+      "audio_seconds": 357.0
+    }
+  ],
+  "speaker_overlap": {
+    "train/validation": 0,
+    "train/test": 0,
+    "validation/test": 0
+  },
+  "test_text_overlap": [
+    {
+      "text_group": "Seen in train",
+      "records": 25,
+      "ref_words": 126,
+      "word_errors": 53,
+      "exact": 12,
+      "wer_pct": 42.06349206349206
+    },
+    {
+      "text_group": "New text",
+      "records": 105,
+      "ref_words": 647,
+      "word_errors": 501,
+      "exact": 0,
+      "wer_pct": 77.43431221020093
+    }
+  ],
+  "curves": {
+    "runs": 12,
+    "rows": 430,
+    "source": "experiments/<run>/metrics.csv; validation WER stored as fraction"
+  }
+}
