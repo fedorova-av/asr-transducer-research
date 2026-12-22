@@ -1,0 +1,47 @@
+[
+  {
+    "file": "dev-all.json",
+    "records": 5567,
+    "bytes": 1347134
+  },
+  {
+    "file": "dev-clean.json",
+    "records": 2703,
+    "bytes": 673547
+  },
+  {
+    "file": "dev-other.json",
+    "records": 2864,
+    "bytes": 673587
+  },
+  {
+    "file": "test-clean.json",
+    "records": 2620,
+    "bytes": 655592
+  },
+  {
+    "file": "test-other.json",
+    "records": 2939,
+    "bytes": 694412
+  },
+  {
+    "file": "train-960.json",
+    "records": 281241,
+    "bytes": 91650725
+  },
+  {
+    "file": "train-clean-100.json",
+    "records": 28539,
+    "bytes": 9515163
+  },
+  {
+    "file": "train-clean-360.json",
+    "records": 104014,
+    "bytes": 34620817
+  },
+  {
+    "file": "train-other-500.json",
+    "records": 148688,
+    "bytes": 47514745
+  }
+]

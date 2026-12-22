@@ -1,0 +1,13 @@
+{
+  "total": 114095617,
+  "encoder": 108762112,
+  "predictor": 3937920,
+  "joint": 1395585,
+  "encoder_class": "ConformerEncoder",
+  "predictor_class": "RNNTDecoder",
+  "joint_class": "RNNTJoint",
+  "tokenizer_vocab_size": 1024,
+  "checkpoint_sha256": "859fcd9d4d2e995b459f06e33fbf41d2feccc150029980f72bd0b9c7d41bca63",
+  "manifest_sha256": "201c64d9105be1efa831bd5c186782d599457e7fef237a886c30b3f37a4d6bac",
+  "script_sha256": "7f07682368b69f53347eca542793e5a85303523a060c453c071c7a4638e5824a"
+}

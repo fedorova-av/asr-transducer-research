@@ -23,3 +23,8 @@ predictions/
 outputs/
 .venv/
 __pycache__/
+experiments/*/results/
+experiments/*/full/*/results/
+experiments/*/benchmark/*/results/
+writer.lock
+STOP

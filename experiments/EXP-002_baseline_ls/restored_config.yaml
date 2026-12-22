@@ -1,0 +1,2201 @@
+sample_rate: 16000
+compute_eval_loss: false
+log_prediction: true
+skip_nan_grad: false
+model_defaults:
+  enc_hidden: 512
+  pred_hidden: 640
+  joint_hidden: 640
+train_ds:
+  manifest_filepath: null
+  sample_rate: 16000
+  batch_size: 32
+  shuffle: true
+  num_workers: 8
+  pin_memory: true
+  use_start_end_token: false
+  trim_silence: false
+  max_duration: 20
+  min_duration: 0.1
+  is_tarred: false
+  tarred_audio_filepaths: null
+  shuffle_n: 2048
+  bucketing_strategy: fully_randomized
+  bucketing_batch_size: null
+validation_ds:
+  manifest_filepath: null
+  sample_rate: 16000
+  batch_size: 32
+  shuffle: false
+  num_workers: 8
+  pin_memory: true
+  use_start_end_token: false
+test_ds:
+  manifest_filepath: null
+  sample_rate: 16000
+  batch_size: 16
+  shuffle: false
+  num_workers: 8
+  pin_memory: true
+  use_start_end_token: false
+tokenizer:
+  dir: /ws/tokenizers/convergence/tokenizer_spe_unigram_v1024
+  type: bpe
+  model_path: nemo:79078984a6a04137b7091d601cdc6617_tokenizer.model
+  vocab_path: nemo:d962f13a7a0b4194b225fbc86c41cb67_vocab.txt
+  spe_tokenizer_vocab: nemo:0d540215d2104099b8d95e2820b153a7_tokenizer.vocab
+preprocessor:
+  _target_: nemo.collections.asr.modules.AudioToMelSpectrogramPreprocessor
+  sample_rate: 16000
+  normalize: per_feature
+  window_size: 0.025
+  window_stride: 0.01
+  window: hann
+  features: 80
+  n_fft: 512
+  frame_splicing: 1
+  dither: 1.0e-05
+  pad_to: 0
+spec_augment:
+  _target_: nemo.collections.asr.modules.SpectrogramAugmentation
+  freq_masks: 2
+  time_masks: 10
+  freq_width: 27
+  time_width: 0.05
+encoder:
+  _target_: nemo.collections.asr.modules.ConformerEncoder
+  feat_in: 80
+  feat_out: -1
+  n_layers: 17
+  d_model: 512
+  subsampling: dw_striding
+  subsampling_factor: 8
+  subsampling_conv_channels: 256
+  causal_downsampling: false
+  reduction: null
+  reduction_position: null
+  reduction_factor: 1
+  ff_expansion_factor: 4
+  self_attention_model: rel_pos
+  n_heads: 8
+  att_context_size:
+  - -1
+  - -1
+  att_context_style: regular
+  xscaling: true
+  untie_biases: true
+  pos_emb_max_len: 5000
+  conv_kernel_size: 9
+  conv_norm_type: batch_norm
+  conv_context_size: null
+  dropout: 0.1
+  dropout_pre_encoder: 0.1
+  dropout_emb: 0.0
+  dropout_att: 0.1
+decoder:
+  _target_: nemo.collections.asr.modules.RNNTDecoder
+  normalization_mode: null
+  random_state_sampling: false
+  blank_as_pad: true
+  prednet:
+    pred_hidden: 640
+    pred_rnn_layers: 1
+    t_max: null
+    dropout: 0.2
+  vocab_size: 1024
+joint:
+  _target_: nemo.collections.asr.modules.RNNTJoint
+  log_softmax: null
+  preserve_memory: false
+  fuse_loss_wer: true
+  fused_batch_size: 16
+  jointnet:
+    joint_hidden: 640
+    activation: relu
+    dropout: 0.2
+    encoder_hidden: 512
+    pred_hidden: 640
+  num_classes: 1024
+  vocabulary:
+  - <unk>
+  - s
+  - ▁the
+  - t
+  - ▁a
+  - ▁i
+  - ''''
+  - ▁and
+  - ▁to
+  - ed
+  - d
+  - e
+  - ▁of
+  - ing
+  - ▁in
+  - ▁it
+  - ▁you
+  - ▁that
+  - 'n'
+  - er
+  - 'y'
+  - m
+  - r
+  - ▁be
+  - ▁was
+  - ▁he
+  - ▁is
+  - ▁for
+  - ▁know
+  - re
+  - p
+  - ly
+  - ▁but
+  - ▁they
+  - g
+  - ▁so
+  - ▁yeah
+  - ▁have
+  - ▁we
+  - o
+  - c
+  - ▁s
+  - ▁like
+  - or
+  - ▁on
+  - a
+  - i
+  - ▁re
+  - ▁with
+  - ll
+  - ▁do
+  - ▁not
+  - al
+  - ▁are
+  - b
+  - le
+  - u
+  - ar
+  - ▁c
+  - es
+  - ▁this
+  - ▁as
+  - l
+  - en
+  - ▁uh
+  - ion
+  - ▁what
+  - in
+  - ve
+  - k
+  - ▁there
+  - ▁or
+  - ▁my
+  - ▁can
+  - ▁all
+  - ent
+  - f
+  - ▁his
+  - ▁me
+  - ▁just
+  - ▁at
+  - ▁de
+  - ▁f
+  - ▁don
+  - ▁um
+  - il
+  - w
+  - ▁had
+  - ▁no
+  - an
+  - ▁think
+  - it
+  - ri
+  - ▁she
+  - ▁one
+  - ra
+  - ▁go
+  - ▁if
+  - h
+  - ▁from
+  - ation
+  - 'on'
+  - ▁e
+  - v
+  - ▁an
+  - ▁
+  - ce
+  - ▁t
+  - ▁would
+  - ▁right
+  - ch
+  - ▁were
+  - ic
+  - ▁out
+  - ▁will
+  - ur
+  - ▁about
+  - ▁well
+  - ment
+  - ▁oh
+  - ck
+  - ▁by
+  - ▁her
+  - ▁up
+  - ▁con
+  - ▁when
+  - ▁st
+  - cause
+  - th
+  - ir
+  - ▁also
+  - ▁their
+  - ▁more
+  - ▁time
+  - ▁w
+  - ▁people
+  - ▁how
+  - ▁has
+  - ▁pa
+  - ▁mean
+  - li
+  - ▁g
+  - ▁some
+  - ▁get
+  - ▁d
+  - ▁really
+  - ▁ex
+  - ro
+  - ate
+  - ▁said
+  - ▁been
+  - ge
+  - ne
+  - ▁who
+  - el
+  - ▁other
+  - ▁ba
+  - ▁bu
+  - ist
+  - ▁them
+  - ut
+  - ▁now
+  - ▁work
+  - ol
+  - ▁co
+  - ▁po
+  - ▁un
+  - ▁your
+  - ▁him
+  - lo
+  - ▁good
+  - ver
+  - ▁could
+  - us
+  - te
+  - ▁pro
+  - ▁even
+  - ▁ra
+  - ies
+  - ▁see
+  - la
+  - est
+  - ▁fa
+  - ad
+  - ▁then
+  - ▁ro
+  - ▁mo
+  - at
+  - x
+  - as
+  - ▁any
+  - ow
+  - ance
+  - ▁su
+  - ▁bo
+  - ul
+  - ive
+  - ▁two
+  - ▁p
+  - ng
+  - ▁la
+  - ▁say
+  - ▁o
+  - z
+  - ▁ma
+  - ▁over
+  - id
+  - age
+  - ▁very
+  - ▁which
+  - ▁did
+  - ry
+  - ▁our
+  - ▁want
+  - ▁after
+  - ▁new
+  - ▁v
+  - ▁ha
+  - ▁ah
+  - ▁where
+  - oo
+  - ity
+  - ke
+  - ▁ch
+  - ▁lot
+  - ▁into
+  - ▁lo
+  - ▁se
+  - ▁sp
+  - ure
+  - ▁kind
+  - ▁day
+  - ▁than
+  - ▁dis
+  - ▁these
+  - ▁li
+  - ▁take
+  - ▁going
+  - ▁di
+  - ence
+  - ▁k
+  - ▁make
+  - ▁look
+  - ▁too
+  - ▁got
+  - able
+  - ▁here
+  - ▁ho
+  - ▁much
+  - um
+  - ▁part
+  - ▁b
+  - ish
+  - is
+  - ▁man
+  - ▁mhm
+  - ▁something
+  - ant
+  - ▁way
+  - ▁com
+  - ▁us
+  - ▁pre
+  - qu
+  - ard
+  - vi
+  - ▁sa
+  - ▁back
+  - ▁should
+  - ci
+  - per
+  - ▁le
+  - ▁only
+  - ru
+  - ot
+  - ▁first
+  - les
+  - ▁little
+  - ▁school
+  - ▁hu
+  - ▁bi
+  - ▁th
+  - ff
+  - man
+  - ▁off
+  - ated
+  - ▁come
+  - ▁car
+  - im
+  - ▁down
+  - ▁m
+  - un
+  - ▁mi
+  - ▁okay
+  - ▁fi
+  - ▁things
+  - ac
+  - ain
+  - ▁need
+  - ▁many
+  - ▁thing
+  - ta
+  - pt
+  - ight
+  - om
+  - ▁year
+  - ▁fl
+  - ▁sc
+  - ▁ri
+  - ▁te
+  - ▁ru
+  - co
+  - ▁never
+  - ▁da
+  - ▁still
+  - ▁al
+  - ▁most
+  - pe
+  - ▁hi
+  - ▁singapore
+  - ful
+  - ▁long
+  - ▁call
+  - ine
+  - ▁years
+  - ig
+  - huh
+  - ▁three
+  - ide
+  - ▁fe
+  - ▁those
+  - ec
+  - ▁live
+  - ▁before
+  - ▁sta
+  - ise
+  - ▁again
+  - am
+  - ical
+  - ▁play
+  - ▁old
+  - ma
+  - ▁en
+  - ▁'
+  - mi
+  - tic
+  - ction
+  - mo
+  - ▁comp
+  - ▁hear
+  - ▁friend
+  - ian
+  - ▁vi
+  - mb
+  - und
+  - ▁gu
+  - ▁through
+  - em
+  - ▁sha
+  - ▁min
+  - ary
+  - ▁home
+  - ▁guess
+  - ▁give
+  - ▁talk
+  - ▁high
+  - ▁such
+  - ▁bl
+  - ▁help
+  - ho
+  - ous
+  - po
+  - ▁pi
+  - ▁ga
+  - ▁may
+  - ▁didn
+  - ti
+  - ia
+  - 'no'
+  - ▁app
+  - ▁every
+  - pp
+  - ni
+  - ▁ta
+  - ▁own
+  - ▁life
+  - ▁made
+  - ▁r
+  - ▁mar
+  - ath
+  - ▁y
+  - ▁place
+  - ally
+  - ▁alway
+  - ▁pe
+  - ▁start
+  - ▁name
+  - ▁same
+  - ▁let
+  - ph
+  - ▁last
+  - ▁actually
+  - ▁ne
+  - ▁both
+  - iv
+  - ▁another
+  - ▁pri
+  - ▁yes
+  - ▁great
+  - ▁person
+  - ▁boy
+  - ▁thought
+  - ▁watch
+  - ward
+  - ▁money
+  - ▁went
+  - ▁show
+  - ▁feel
+  - ▁h
+  - ▁different
+  - ▁used
+  - ▁hand
+  - ▁gra
+  - ▁tra
+  - ▁big
+  - ▁n
+  - ▁real
+  - ▁wa
+  - ▁why
+  - ▁four
+  - ▁find
+  - for
+  - ▁five
+  - ▁being
+  - ud
+  - ze
+  - ▁read
+  - lic
+  - da
+  - ▁family
+  - ▁che
+  - ▁per
+  - ▁end
+  - ▁change
+  - ness
+  - ▁imp
+  - ▁put
+  - ca
+  - ▁under
+  - ▁came
+  - ick
+  - ag
+  - ▁seem
+  - ▁win
+  - ▁ten
+  - ▁jo
+  - ▁tri
+  - ▁happen
+  - ▁pu
+  - ▁around
+  - ▁plan
+  - ▁sure
+  - ▁house
+  - ▁far
+  - j
+  - ▁sh
+  - ▁while
+  - ▁cha
+  - ▁anything
+  - ▁war
+  - nna
+  - ▁use
+  - ▁love
+  - ▁world
+  - ▁stuff
+  - ▁better
+  - ster
+  - ▁ca
+  - ▁does
+  - ▁probably
+  - ▁hard
+  - gg
+  - ctor
+  - ▁ja
+  - ▁must
+  - ▁doing
+  - ha
+  - ▁found
+  - ▁care
+  - ▁du
+  - row
+  - ▁state
+  - ▁point
+  - min
+  - ach
+  - ative
+  - ▁pretty
+  - ▁interest
+  - our
+  - ever
+  - led
+  - ▁ju
+  - ▁week
+  - ▁tell
+  - ▁cre
+  - ft
+  - ▁might
+  - ▁ki
+  - ▁cl
+  - ▁inter
+  - ▁six
+  - ton
+  - ak
+  - ite
+  - ling
+  - ▁acc
+  - land
+  - ▁business
+  - ▁ph
+  - ▁away
+  - ▁though
+  - lu
+  - ▁each
+  - ▁pay
+  - ▁keep
+  - ▁everything
+  - fi
+  - av
+  - ▁children
+  - ▁public
+  - ▁pass
+  - com
+  - ual
+  - ▁em
+  - ▁ti
+  - ▁maybe
+  - ▁young
+  - ough
+  - ▁u
+  - ities
+  - ▁few
+  - ▁month
+  - ▁ste
+  - ▁move
+  - ▁close
+  - ▁sea
+  - son
+  - ▁pl
+  - ▁turn
+  - ▁men
+  - ▁add
+  - ious
+  - ible
+  - qui
+  - ▁am
+  - nch
+  - ▁grow
+  - ▁miss
+  - ▁cor
+  - ▁fun
+  - ▁done
+  - ▁government
+  - ▁ever
+  - ▁act
+  - ▁set
+  - ▁kids
+  - ▁na
+  - ▁eight
+  - ▁exact
+  - way
+  - ▁open
+  - ▁getting
+  - ▁next
+  - ab
+  - ▁problem
+  - ▁er
+  - ▁cri
+  - ▁job
+  - ▁produc
+  - ▁cat
+  - ▁night
+  - ▁book
+  - ▁learn
+  - line
+  - ▁small
+  - ating
+  - ▁without
+  - ial
+  - ▁course
+  - ▁country
+  - ▁area
+  - ▁during
+  - ▁once
+  - ▁best
+  - ▁bad
+  - ▁mister
+  - ▁trans
+  - ▁nothing
+  - ▁believe
+  - ▁head
+  - ▁seven
+  - ▁whole
+  - ▁face
+  - ▁water
+  - ▁service
+  - ▁cap
+  - ▁bro
+  - ▁later
+  - amp
+  - ▁took
+  - ▁va
+  - ▁hour
+  - ▁true
+  - ▁mu
+  - ▁since
+  - ▁nine
+  - op
+  - ▁large
+  - ▁city
+  - ▁doesn
+  - ▁having
+  - ▁sub
+  - ▁art
+  - ship
+  - ▁continue
+  - ▁market
+  - ▁seen
+  - ▁game
+  - ▁sit
+  - ▁case
+  - ▁law
+  - ▁lu
+  - ▁certain
+  - ▁je
+  - ▁tru
+  - ▁else
+  - ▁qua
+  - ▁enough
+  - ▁second
+  - ▁hope
+  - ▁between
+  - ▁fact
+  - ▁saw
+  - ▁food
+  - ▁left
+  - ▁company
+  - ▁stand
+  - ▁able
+  - ▁teach
+  - ▁expect
+  - ▁sometimes
+  - ▁yet
+  - ▁follow
+  - ▁main
+  - ▁told
+  - ▁girl
+  - ▁system
+  - ▁bri
+  - ▁walk
+  - ▁bra
+  - ▁near
+  - ▁word
+  - bb
+  - ▁group
+  - ▁less
+  - ▁number
+  - ▁consider
+  - ▁remain
+  - ▁develop
+  - ▁train
+  - ▁town
+  - ▁lead
+  - ▁free
+  - ▁idea
+  - ▁together
+  - ▁important
+  - ▁gen
+  - ▁agree
+  - ▁quite
+  - ▁nice
+  - ▁try
+  - ▁understand
+  - ▁reason
+  - ▁support
+  - ▁trying
+  - ▁low
+  - ▁stop
+  - ▁sort
+  - ▁hundred
+  - ash
+  - ▁become
+  - ▁eat
+  - ▁today
+  - ready
+  - ▁remember
+  - ▁issue
+  - ▁side
+  - bi
+  - ▁line
+  - wi
+  - ▁matter
+  - ▁question
+  - ▁asked
+  - ▁dollars
+  - nder
+  - ▁twenty
+  - ▁rest
+  - ▁upon
+  - ▁student
+  - ▁count
+  - ▁father
+  - ▁half
+  - ▁office
+  - ▁mother
+  - ▁won
+  - ▁class
+  - ▁almos
+  - ▁def
+  - ▁wait
+  - ▁cause
+  - bility
+  - ▁sound
+  - ▁least
+  - ▁either
+  - ▁sign
+  - ▁fire
+  - ▁light
+  - ▁several
+  - ▁whatever
+  - ▁himself
+  - ▁computer
+  - ▁room
+  - ▁report
+  - ▁america
+  - ▁minute
+  - ▁wh
+  - ▁general
+  - ▁price
+  - ▁child
+  - ▁bre
+  - ▁definitely
+  - ▁parents
+  - ▁suppose
+  - ▁direct
+  - ▁operat
+  - ▁among
+  - ▁couple
+  - ▁cost
+  - light
+  - ▁often
+  - ▁arm
+  - ▁appear
+  - ▁wow
+  - ▁term
+  - ▁return
+  - ▁speak
+  - ▁usually
+  - ▁meet
+  - ▁ski
+  - ▁power
+  - ▁elect
+  - ▁south
+  - ▁team
+  - ▁local
+  - ▁north
+  - ▁current
+  - ▁wonder
+  - ▁include
+  - ▁strong
+  - ▁shi
+  - ▁making
+  - ▁full
+  - ▁leave
+  - ▁everyone
+  - ▁somebody
+  - ▁provide
+  - ▁movie
+  - ▁member
+  - ▁experience
+  - ▁woman
+  - ▁possib
+  - ▁order
+  - rself
+  - ▁york
+  - ▁someone
+  - ▁tax
+  - ▁short
+  - ▁umhu
+  - ▁sport
+  - ▁companies
+  - ▁health
+  - ▁bank
+  - ▁until
+  - ▁answer
+  - ▁everybody
+  - ▁police
+  - ▁especial
+  - where
+  - ▁major
+  - ▁travel
+  - ▁knew
+  - ▁program
+  - ▁land
+  - ▁employ
+  - ▁type
+  - ▁along
+  - ▁college
+  - ▁manag
+  - ▁music
+  - ▁clear
+  - ▁safe
+  - ▁myself
+  - ▁education
+  - ▁result
+  - ▁bring
+  - ▁court
+  - ▁enter
+  - ▁enjoy
+  - ▁hold
+  - ▁involv
+  - ▁mode
+  - ▁wheth
+  - ▁husband
+  - came
+  - ▁million
+  - ▁black
+  - ▁difficult
+  - ▁social
+  - ▁morning
+  - ency
+  - ▁level
+  - ▁felt
+  - ▁married
+  - ▁taking
+  - ▁require
+  - ▁living
+  - ▁early
+  - ▁wife
+  - ▁white
+  - ▁present
+  - ▁visit
+  - ▁effect
+  - ▁serve
+  - ▁affect
+  - ▁further
+  - ▁brother
+  - ▁simp
+  - ▁shop
+  - ▁period
+  - ▁daughter
+  - ▁national
+  - ▁break
+  - ▁quick
+  - ▁common
+  - ▁view
+  - ▁situation
+  - ▁outside
+  - ▁east
+  - ▁community
+  - ▁rather
+  - ▁thousand
+  - ▁future
+  - ▁concern
+  - ▁success
+  - ▁nu
+  - ▁grand
+  - ▁complete
+  - ▁spend
+  - ▁began
+  - ▁topic
+  - ▁example
+  - ▁phone
+  - ▁increase
+  - ▁street
+  - ▁sense
+  - ▁final
+  - ▁locat
+  - ▁perform
+  - ▁charge
+  - ▁record
+  - ▁instead
+  - ▁women
+  - ▁information
+  - ▁countries
+  - ▁born
+  - lthough
+  - ▁acros
+  - ▁funny
+  - ▁security
+  - ▁cold
+  - ▁smoke
+  - ▁depend
+  - ▁treat
+  - ▁process
+  - ▁condition
+  - ▁themselves
+  - ▁recent
+  - ▁ground
+  - ▁behind
+  - ified
+  - ▁custom
+  - ▁gold
+  - ▁design
+  - ▁thirty
+  - ▁third
+  - ▁drink
+  - ▁strange
+  - ▁slow
+  - ▁particular
+  - ▁attack
+  - ▁project
+  - ▁hello
+  - ▁special
+  - ▁listen
+  - ▁wrong
+  - ▁space
+  - ▁story
+  - ▁improve
+  - ▁english
+  - ▁happy
+  - ▁value
+  - ▁voice
+  - ▁spoke
+  - ▁account
+  - ▁brought
+  - ▁green
+  - ▁private
+  - ▁control
+  - ▁media
+  - ▁author
+  - ▁figure
+  - ▁china
+  - ▁university
+  - ▁easy
+  - ▁language
+  - ▁foreign
+  - ▁includ
+  - ▁please
+  - ▁easi
+  - ▁according
+  - ▁decided
+  - ▁dream
+  - ▁sudden
+  - ▁society
+  - ▁subject
+  - place
+  - ▁animal
+  - ▁horse
+  - ▁cook
+  - ▁serious
+  - ▁draw
+  - ▁opportunit
+  - ▁front
+  - ▁church
+  - ▁president
+  - ▁addition
+  - ▁fifty
+  - ▁worth
+  - ▁financial
+  - ▁hospital
+  - ▁difference
+  - ▁collect
+  - ▁study
+  - ▁individual
+  - ▁effort
+  - ▁laugh
+  - ▁industry
+  - ▁stock
+  - ▁position
+  - ▁basicall
+  - ▁similar
+  - ▁regular
+  - ▁connect
+  - ▁research
+  - ▁accept
+  - ▁restaurant
+  - ▁protect
+  - ▁amount
+  - ▁write
+  - ▁drop
+  - ▁john
+  - ▁history
+  - ▁threat
+  - ▁middle
+  - ▁political
+  - ▁cross
+  - ▁sleep
+  - ▁original
+  - ▁popular
+  - ▁immediate
+  - ▁engine
+  - ▁kept
+  - ▁drug
+  - ▁decision
+  - ▁economy
+  - ▁measure
+  - ▁california
+  - ▁video
+  - ▁challenge
+  - ▁surprise
+  - ▁entire
+  - ▁exercise
+  - ▁itself
+  - ▁available
+  - ▁benefit
+  - ▁character
+  - ▁economic
+  - ▁patient
+  - ▁despite
+  - ▁feature
+  - ▁absolute
+  - ▁picture
+  - ▁club
+  - ▁football
+  - ▁focus
+  - ▁discuss
+  - ▁alchemist
+  - ▁respect
+  - ▁perhaps
+  - ▁technology
+  - ▁natural
+  - ▁summer
+  - ▁observ
+  - ▁express
+  - q
+decoding:
+  strategy: greedy_batch
+  greedy:
+    max_symbols: 10
+  beam:
+    beam_size: 2
+    return_best_hypothesis: false
+    score_norm: true
+    tsd_max_sym_exp: 50
+    alsd_max_target_len: 2.0
+loss:
+  loss_name: default
+  warprnnt_numba_kwargs:
+    fastemit_lambda: 0.0
+    clamp: -1.0
+variational_noise:
+  start_step: 0
+  std: 0.0
+optim:
+  name: adamw
+  lr: 0.005
+  betas:
+  - 0.9
+  - 0.98
+  weight_decay: 0.001
+  sched:
+    name: CosineAnnealing
+    warmup_steps: 15000
+    warmup_ratio: null
+    min_lr: 0.0005
+rnnt_reduction: mean_batch
+labels:
+- <unk>
+- s
+- ▁the
+- t
+- ▁a
+- ▁i
+- ''''
+- ▁and
+- ▁to
+- ed
+- d
+- e
+- ▁of
+- ing
+- ▁in
+- ▁it
+- ▁you
+- ▁that
+- 'n'
+- er
+- 'y'
+- m
+- r
+- ▁be
+- ▁was
+- ▁he
+- ▁is
+- ▁for
+- ▁know
+- re
+- p
+- ly
+- ▁but
+- ▁they
+- g
+- ▁so
+- ▁yeah
+- ▁have
+- ▁we
+- o
+- c
+- ▁s
+- ▁like
+- or
+- ▁on
+- a
+- i
+- ▁re
+- ▁with
+- ll
+- ▁do
+- ▁not
+- al
+- ▁are
+- b
+- le
+- u
+- ar
+- ▁c
+- es
+- ▁this
+- ▁as
+- l
+- en
+- ▁uh
+- ion
+- ▁what
+- in
+- ve
+- k
+- ▁there
+- ▁or
+- ▁my
+- ▁can
+- ▁all
+- ent
+- f
+- ▁his
+- ▁me
+- ▁just
+- ▁at
+- ▁de
+- ▁f
+- ▁don
+- ▁um
+- il
+- w
+- ▁had
+- ▁no
+- an
+- ▁think
+- it
+- ri
+- ▁she
+- ▁one
+- ra
+- ▁go
+- ▁if
+- h
+- ▁from
+- ation
+- 'on'
+- ▁e
+- v
+- ▁an
+- ▁
+- ce
+- ▁t
+- ▁would
+- ▁right
+- ch
+- ▁were
+- ic
+- ▁out
+- ▁will
+- ur
+- ▁about
+- ▁well
+- ment
+- ▁oh
+- ck
+- ▁by
+- ▁her
+- ▁up
+- ▁con
+- ▁when
+- ▁st
+- cause
+- th
+- ir
+- ▁also
+- ▁their
+- ▁more
+- ▁time
+- ▁w
+- ▁people
+- ▁how
+- ▁has
+- ▁pa
+- ▁mean
+- li
+- ▁g
+- ▁some
+- ▁get
+- ▁d
+- ▁really
+- ▁ex
+- ro
+- ate
+- ▁said
+- ▁been
+- ge
+- ne
+- ▁who
+- el
+- ▁other
+- ▁ba
+- ▁bu
+- ist
+- ▁them
+- ut
+- ▁now
+- ▁work
+- ol
+- ▁co
+- ▁po
+- ▁un
+- ▁your
+- ▁him
+- lo
+- ▁good
+- ver
+- ▁could
+- us
+- te
+- ▁pro
+- ▁even
+- ▁ra
+- ies
+- ▁see
+- la
+- est
+- ▁fa
+- ad
+- ▁then
+- ▁ro
+- ▁mo
+- at
+- x
+- as
+- ▁any
+- ow
+- ance
+- ▁su
+- ▁bo
+- ul
+- ive
+- ▁two
+- ▁p
+- ng
+- ▁la
+- ▁say
+- ▁o
+- z
+- ▁ma
+- ▁over
+- id
+- age
+- ▁very
+- ▁which
+- ▁did
+- ry
+- ▁our
+- ▁want
+- ▁after
+- ▁new
+- ▁v
+- ▁ha
+- ▁ah
+- ▁where
+- oo
+- ity
+- ke
+- ▁ch
+- ▁lot
+- ▁into
+- ▁lo
+- ▁se
+- ▁sp
+- ure
+- ▁kind
+- ▁day
+- ▁than
+- ▁dis
+- ▁these
+- ▁li
+- ▁take
+- ▁going
+- ▁di
+- ence
+- ▁k
+- ▁make
+- ▁look
+- ▁too
+- ▁got
+- able
+- ▁here
+- ▁ho
+- ▁much
+- um
+- ▁part
+- ▁b
+- ish
+- is
+- ▁man
+- ▁mhm
+- ▁something
+- ant
+- ▁way
+- ▁com
+- ▁us
+- ▁pre
+- qu
+- ard
+- vi
+- ▁sa
+- ▁back
+- ▁should
+- ci
+- per
+- ▁le
+- ▁only
+- ru
+- ot
+- ▁first
+- les
+- ▁little
+- ▁school
+- ▁hu
+- ▁bi
+- ▁th
+- ff
+- man
+- ▁off
+- ated
+- ▁come
+- ▁car
+- im
+- ▁down
+- ▁m
+- un
+- ▁mi
+- ▁okay
+- ▁fi
+- ▁things
+- ac
+- ain
+- ▁need
+- ▁many
+- ▁thing
+- ta
+- pt
+- ight
+- om
+- ▁year
+- ▁fl
+- ▁sc
+- ▁ri
+- ▁te
+- ▁ru
+- co
+- ▁never
+- ▁da
+- ▁still
+- ▁al
+- ▁most
+- pe
+- ▁hi
+- ▁singapore
+- ful
+- ▁long
+- ▁call
+- ine
+- ▁years
+- ig
+- huh
+- ▁three
+- ide
+- ▁fe
+- ▁those
+- ec
+- ▁live
+- ▁before
+- ▁sta
+- ise
+- ▁again
+- am
+- ical
+- ▁play
+- ▁old
+- ma
+- ▁en
+- ▁'
+- mi
+- tic
+- ction
+- mo
+- ▁comp
+- ▁hear
+- ▁friend
+- ian
+- ▁vi
+- mb
+- und
+- ▁gu
+- ▁through
+- em
+- ▁sha
+- ▁min
+- ary
+- ▁home
+- ▁guess
+- ▁give
+- ▁talk
+- ▁high
+- ▁such
+- ▁bl
+- ▁help
+- ho
+- ous
+- po
+- ▁pi
+- ▁ga
+- ▁may
+- ▁didn
+- ti
+- ia
+- 'no'
+- ▁app
+- ▁every
+- pp
+- ni
+- ▁ta
+- ▁own
+- ▁life
+- ▁made
+- ▁r
+- ▁mar
+- ath
+- ▁y
+- ▁place
+- ally
+- ▁alway
+- ▁pe
+- ▁start
+- ▁name
+- ▁same
+- ▁let
+- ph
+- ▁last
+- ▁actually
+- ▁ne
+- ▁both
+- iv
+- ▁another
+- ▁pri
+- ▁yes
+- ▁great
+- ▁person
+- ▁boy
+- ▁thought
+- ▁watch
+- ward
+- ▁money
+- ▁went
+- ▁show
+- ▁feel
+- ▁h
+- ▁different
+- ▁used
+- ▁hand
+- ▁gra
+- ▁tra
+- ▁big
+- ▁n
+- ▁real
+- ▁wa
+- ▁why
+- ▁four
+- ▁find
+- for
+- ▁five
+- ▁being
+- ud
+- ze
+- ▁read
+- lic
+- da
+- ▁family
+- ▁che
+- ▁per
+- ▁end
+- ▁change
+- ness
+- ▁imp
+- ▁put
+- ca
+- ▁under
+- ▁came
+- ick
+- ag
+- ▁seem
+- ▁win
+- ▁ten
+- ▁jo
+- ▁tri
+- ▁happen
+- ▁pu
+- ▁around
+- ▁plan
+- ▁sure
+- ▁house
+- ▁far
+- j
+- ▁sh
+- ▁while
+- ▁cha
+- ▁anything
+- ▁war
+- nna
+- ▁use
+- ▁love
+- ▁world
+- ▁stuff
+- ▁better
+- ster
+- ▁ca
+- ▁does
+- ▁probably
+- ▁hard
+- gg
+- ctor
+- ▁ja
+- ▁must
+- ▁doing
+- ha
+- ▁found
+- ▁care
+- ▁du
+- row
+- ▁state
+- ▁point
+- min
+- ach
+- ative
+- ▁pretty
+- ▁interest
+- our
+- ever
+- led
+- ▁ju
+- ▁week
+- ▁tell
+- ▁cre
+- ft
+- ▁might
+- ▁ki
+- ▁cl
+- ▁inter
+- ▁six
+- ton
+- ak
+- ite
+- ling
+- ▁acc
+- land
+- ▁business
+- ▁ph
+- ▁away
+- ▁though
+- lu
+- ▁each
+- ▁pay
+- ▁keep
+- ▁everything
+- fi
+- av
+- ▁children
+- ▁public
+- ▁pass
+- com
+- ual
+- ▁em
+- ▁ti
+- ▁maybe
+- ▁young
+- ough
+- ▁u
+- ities
+- ▁few
+- ▁month
+- ▁ste
+- ▁move
+- ▁close
+- ▁sea
+- son
+- ▁pl
+- ▁turn
+- ▁men
+- ▁add
+- ious
+- ible
+- qui
+- ▁am
+- nch
+- ▁grow
+- ▁miss
+- ▁cor
+- ▁fun
+- ▁done
+- ▁government
+- ▁ever
+- ▁act
+- ▁set
+- ▁kids
+- ▁na
+- ▁eight
+- ▁exact
+- way
+- ▁open
+- ▁getting
+- ▁next
+- ab
+- ▁problem
+- ▁er
+- ▁cri
+- ▁job
+- ▁produc
+- ▁cat
+- ▁night
+- ▁book
+- ▁learn
+- line
+- ▁small
+- ating
+- ▁without
+- ial
+- ▁course
+- ▁country
+- ▁area
+- ▁during
+- ▁once
+- ▁best
+- ▁bad
+- ▁mister
+- ▁trans
+- ▁nothing
+- ▁believe
+- ▁head
+- ▁seven
+- ▁whole
+- ▁face
+- ▁water
+- ▁service
+- ▁cap
+- ▁bro
+- ▁later
+- amp
+- ▁took
+- ▁va
+- ▁hour
+- ▁true
+- ▁mu
+- ▁since
+- ▁nine
+- op
+- ▁large
+- ▁city
+- ▁doesn
+- ▁having
+- ▁sub
+- ▁art
+- ship
+- ▁continue
+- ▁market
+- ▁seen
+- ▁game
+- ▁sit
+- ▁case
+- ▁law
+- ▁lu
+- ▁certain
+- ▁je
+- ▁tru
+- ▁else
+- ▁qua
+- ▁enough
+- ▁second
+- ▁hope
+- ▁between
+- ▁fact
+- ▁saw
+- ▁food
+- ▁left
+- ▁company
+- ▁stand
+- ▁able
+- ▁teach
+- ▁expect
+- ▁sometimes
+- ▁yet
+- ▁follow
+- ▁main
+- ▁told
+- ▁girl
+- ▁system
+- ▁bri
+- ▁walk
+- ▁bra
+- ▁near
+- ▁word
+- bb
+- ▁group
+- ▁less
+- ▁number
+- ▁consider
+- ▁remain
+- ▁develop
+- ▁train
+- ▁town
+- ▁lead
+- ▁free
+- ▁idea
+- ▁together
+- ▁important
+- ▁gen
+- ▁agree
+- ▁quite
+- ▁nice
+- ▁try
+- ▁understand
+- ▁reason
+- ▁support
+- ▁trying
+- ▁low
+- ▁stop
+- ▁sort
+- ▁hundred
+- ash
+- ▁become
+- ▁eat
+- ▁today
+- ready
+- ▁remember
+- ▁issue
+- ▁side
+- bi
+- ▁line
+- wi
+- ▁matter
+- ▁question
+- ▁asked
+- ▁dollars
+- nder
+- ▁twenty
+- ▁rest
+- ▁upon
+- ▁student
+- ▁count
+- ▁father
+- ▁half
+- ▁office
+- ▁mother
+- ▁won
+- ▁class
+- ▁almos
+- ▁def
+- ▁wait
+- ▁cause
+- bility
+- ▁sound
+- ▁least
+- ▁either
+- ▁sign
+- ▁fire
+- ▁light
+- ▁several
+- ▁whatever
+- ▁himself
+- ▁computer
+- ▁room
+- ▁report
+- ▁america
+- ▁minute
+- ▁wh
+- ▁general
+- ▁price
+- ▁child
+- ▁bre
+- ▁definitely
+- ▁parents
+- ▁suppose
+- ▁direct
+- ▁operat
+- ▁among
+- ▁couple
+- ▁cost
+- light
+- ▁often
+- ▁arm
+- ▁appear
+- ▁wow
+- ▁term
+- ▁return
+- ▁speak
+- ▁usually
+- ▁meet
+- ▁ski
+- ▁power
+- ▁elect
+- ▁south
+- ▁team
+- ▁local
+- ▁north
+- ▁current
+- ▁wonder
+- ▁include
+- ▁strong
+- ▁shi
+- ▁making
+- ▁full
+- ▁leave
+- ▁everyone
+- ▁somebody
+- ▁provide
+- ▁movie
+- ▁member
+- ▁experience
+- ▁woman
+- ▁possib
+- ▁order
+- rself
+- ▁york
+- ▁someone
+- ▁tax
+- ▁short
+- ▁umhu
+- ▁sport
+- ▁companies
+- ▁health
+- ▁bank
+- ▁until
+- ▁answer
+- ▁everybody
+- ▁police
+- ▁especial
+- where
+- ▁major
+- ▁travel
+- ▁knew
+- ▁program
+- ▁land
+- ▁employ
+- ▁type
+- ▁along
+- ▁college
+- ▁manag
+- ▁music
+- ▁clear
+- ▁safe
+- ▁myself
+- ▁education
+- ▁result
+- ▁bring
+- ▁court
+- ▁enter
+- ▁enjoy
+- ▁hold
+- ▁involv
+- ▁mode
+- ▁wheth
+- ▁husband
+- came
+- ▁million
+- ▁black
+- ▁difficult
+- ▁social
+- ▁morning
+- ency
+- ▁level
+- ▁felt
+- ▁married
+- ▁taking
+- ▁require
+- ▁living
+- ▁early
+- ▁wife
+- ▁white
+- ▁present
+- ▁visit
+- ▁effect
+- ▁serve
+- ▁affect
+- ▁further
+- ▁brother
+- ▁simp
+- ▁shop
+- ▁period
+- ▁daughter
+- ▁national
+- ▁break
+- ▁quick
+- ▁common
+- ▁view
+- ▁situation
+- ▁outside
+- ▁east
+- ▁community
+- ▁rather
+- ▁thousand
+- ▁future
+- ▁concern
+- ▁success
+- ▁nu
+- ▁grand
+- ▁complete
+- ▁spend
+- ▁began
+- ▁topic
+- ▁example
+- ▁phone
+- ▁increase
+- ▁street
+- ▁sense
+- ▁final
+- ▁locat
+- ▁perform
+- ▁charge
+- ▁record
+- ▁instead
+- ▁women
+- ▁information
+- ▁countries
+- ▁born
+- lthough
+- ▁acros
+- ▁funny
+- ▁security
+- ▁cold
+- ▁smoke
+- ▁depend
+- ▁treat
+- ▁process
+- ▁condition
+- ▁themselves
+- ▁recent
+- ▁ground
+- ▁behind
+- ified
+- ▁custom
+- ▁gold
+- ▁design
+- ▁thirty
+- ▁third
+- ▁drink
+- ▁strange
+- ▁slow
+- ▁particular
+- ▁attack
+- ▁project
+- ▁hello
+- ▁special
+- ▁listen
+- ▁wrong
+- ▁space
+- ▁story
+- ▁improve
+- ▁english
+- ▁happy
+- ▁value
+- ▁voice
+- ▁spoke
+- ▁account
+- ▁brought
+- ▁green
+- ▁private
+- ▁control
+- ▁media
+- ▁author
+- ▁figure
+- ▁china
+- ▁university
+- ▁easy
+- ▁language
+- ▁foreign
+- ▁includ
+- ▁please
+- ▁easi
+- ▁according
+- ▁decided
+- ▁dream
+- ▁sudden
+- ▁society
+- ▁subject
+- place
+- ▁animal
+- ▁horse
+- ▁cook
+- ▁serious
+- ▁draw
+- ▁opportunit
+- ▁front
+- ▁church
+- ▁president
+- ▁addition
+- ▁fifty
+- ▁worth
+- ▁financial
+- ▁hospital
+- ▁difference
+- ▁collect
+- ▁study
+- ▁individual
+- ▁effort
+- ▁laugh
+- ▁industry
+- ▁stock
+- ▁position
+- ▁basicall
+- ▁similar
+- ▁regular
+- ▁connect
+- ▁research
+- ▁accept
+- ▁restaurant
+- ▁protect
+- ▁amount
+- ▁write
+- ▁drop
+- ▁john
+- ▁history
+- ▁threat
+- ▁middle
+- ▁political
+- ▁cross
+- ▁sleep
+- ▁original
+- ▁popular
+- ▁immediate
+- ▁engine
+- ▁kept
+- ▁drug
+- ▁decision
+- ▁economy
+- ▁measure
+- ▁california
+- ▁video
+- ▁challenge
+- ▁surprise
+- ▁entire
+- ▁exercise
+- ▁itself
+- ▁available
+- ▁benefit
+- ▁character
+- ▁economic
+- ▁patient
+- ▁despite
+- ▁feature
+- ▁absolute
+- ▁picture
+- ▁club
+- ▁football
+- ▁focus
+- ▁discuss
+- ▁alchemist
+- ▁respect
+- ▁perhaps
+- ▁technology
+- ▁natural
+- ▁summer
+- ▁observ
+- ▁express
+- q
+target: nemo.collections.asr.models.rnnt_bpe_models.EncDecRNNTBPEModel
+nemo_version: 1.13.0rc0

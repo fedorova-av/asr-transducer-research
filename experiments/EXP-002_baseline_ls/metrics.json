@@ -1,52 +1,29 @@
 {
-  "runs": [
-    {
-      "run_id": "EXP-002/run-01",
-      "status": "completed",
-      "date": "2026-12-18",
-      "job_id": 4654851,
-      "seed": null,
-      "commit": null,
-      "nemo_commit": "7a9b3ffd953fd47e2ed011c036776a2ea9556407",
-      "config": "config.yaml",
-      "checkpoint": "stt_en_fastconformer_transducer_large_ls.nemo",
-      "checkpoint_sha256": "c396af9aafb1dd5a7f3ab21542ec64e0137f537806e7a3234dcafc7f74f78ab7",
-      "dataset": "LibriSpeech",
-      "evaluated_split": "test-other",
-      "records": 2939,
-      "audio_hours": 5.341547,
-      "wer_percent": {
-        "test-clean": null,
-        "test-other": 4.990161
-      },
-      "cer_percent": {
-        "test-clean": null,
-        "test-other": 2.103696
-      },
-      "word_errors": {
-        "substitutions": 2105,
-        "deletions": 243,
-        "insertions": 264
-      },
-      "empty_predictions": 0,
-      "rtf": 0.001390774,
-      "rtf_split": "test-other",
-      "inference_seconds": 26.743984,
-      "throughput_realtime": 719.024,
-      "throughput_utterances_per_second": 109.894,
-      "peak_gpu_gib": 1.3073215,
-      "peak_gpu_reserved_gib": 1.51953125,
-      "gpu_hours": null,
-      "failure": null,
-      "source": "HSE HPC job 4654851; results reconstructed from prior evaluation discussion, original artifacts not copied"
-    }
-  ],
-  "reference_paper": {
-    "table": 4,
-    "wer_percent": {
-      "test-clean": null,
-      "test-other": 4.99
-    },
-    "url": "https://arxiv.org/abs/2305.05084"
-  }
+  "experiment": "EXP-002",
+  "run_id": "4654851",
+  "paper_table": 4,
+  "dataset": "LibriSpeech test-other",
+  "samples": 2939,
+  "audio_duration_sec": 19229.570125,
+  "audio_duration_hours": 5.341547256944444,
+  "decoding": "greedy_batch",
+  "max_symbols": 10,
+  "normalization": "lowercase and collapse whitespace",
+  "wer_percent": 4.990161053053894,
+  "cer_percent": 2.1036963168816314,
+  "paper_wer_percent": 4.99,
+  "delta_wer_pp": 0.00016105305389402247,
+  "substitutions": 2105,
+  "deletions": 243,
+  "insertions": 264,
+  "hits": 49995,
+  "reference_words": 52343,
+  "empty_predictions": 0,
+  "model_loading_sec": 2.9868164188228548,
+  "inference_sec": 26.743984211003408,
+  "rtf": 0.0013907738985924631,
+  "audio_seconds_per_second": 719.0241354198931,
+  "utterances_per_second": 109.89387283555129,
+  "peak_gpu_allocated_gib": 1.307321548461914,
+  "peak_gpu_reserved_gib": 1.51953125
 }

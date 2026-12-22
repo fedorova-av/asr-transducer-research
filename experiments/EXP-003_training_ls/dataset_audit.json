@@ -1,0 +1,117 @@
+{
+  "splits": {
+    "train-clean-100": {
+      "samples": 28539,
+      "speakers": 251,
+      "hours": 100.59087965277777,
+      "mean_sec": 12.688852684046392,
+      "median_sec": 13.995,
+      "min_sec": 1.41,
+      "max_sec": 24.525,
+      "p95_sec": 16.085,
+      "p99_sec": 16.703099999999992
+    },
+    "train-clean-360": {
+      "samples": 104014,
+      "speakers": 921,
+      "hours": 363.60560842013894,
+      "mean_sec": 12.584653895749613,
+      "median_sec": 13.93,
+      "min_sec": 1.065,
+      "max_sec": 29.735,
+      "p95_sec": 16.075,
+      "p99_sec": 16.67
+    },
+    "train-other-500": {
+      "samples": 148688,
+      "speakers": 1166,
+      "hours": 496.85791032986106,
+      "mean_sec": 12.029810591221214,
+      "median_sec": 13.63,
+      "min_sec": 0.83,
+      "max_sec": 27.92,
+      "p95_sec": 16.06,
+      "p99_sec": 16.685
+    },
+    "dev-clean": {
+      "samples": 2703,
+      "speakers": 40,
+      "hours": 5.387811319444445,
+      "mean_sec": 7.175775342212357,
+      "median_sec": 5.92,
+      "min_sec": 1.445,
+      "max_sec": 32.645,
+      "p95_sec": 16.4135,
+      "p99_sec": 23.755000000000006
+    },
+    "dev-other": {
+      "samples": 2864,
+      "speakers": 33,
+      "hours": 5.121184826388888,
+      "mean_sec": 6.437243496857541,
+      "median_sec": 5.2524999999999995,
+      "min_sec": 1.065,
+      "max_sec": 35.155,
+      "p95_sec": 15.02925,
+      "p99_sec": 22.179549999999978
+    },
+    "test-clean": {
+      "samples": 2620,
+      "speakers": 40,
+      "hours": 5.403466840277778,
+      "mean_sec": 7.4246109255725194,
+      "median_sec": 5.79,
+      "min_sec": 1.285,
+      "max_sec": 34.955,
+      "p95_sec": 17.841999999999988,
+      "p99_sec": 25.475749999999994
+    },
+    "test-other": {
+      "samples": 2939,
+      "speakers": 33,
+      "hours": 5.341547256944444,
+      "mean_sec": 6.542895585233072,
+      "median_sec": 5.15,
+      "min_sec": 1.25,
+      "max_sec": 34.51,
+      "p95_sec": 15.761,
+      "p99_sec": 21.424799999999998
+    }
+  },
+  "train_960": {
+    "samples": 281241,
+    "speakers": 2338,
+    "hours": 961.0543984027779
+  },
+  "speaker_overlap": 0,
+  "duration_filters": {
+    "16.7": {
+      "remaining_samples": 278627,
+      "removed_samples": 2614,
+      "remaining_hours": 948.6741511805554,
+      "removed_hours": 12.380247222222222,
+      "retained_percent": 99.07054803531491
+    },
+    "20.0": {
+      "remaining_samples": 281187,
+      "removed_samples": 54,
+      "remaining_hours": 960.7139109027779,
+      "removed_hours": 0.34048750000000005,
+      "retained_percent": 99.98079938558034
+    },
+    "25.0": {
+      "remaining_samples": 281232,
+      "removed_samples": 9,
+      "remaining_hours": 960.9877928645834,
+      "removed_hours": 0.06660553819444444,
+      "retained_percent": 99.99679989759672
+    },
+    "30.0": {
+      "remaining_samples": 281241,
+      "removed_samples": 0,
+      "remaining_hours": 961.0543984027779,
+      "removed_hours": 0.0,
+      "retained_percent": 100.0
+    }
+  }
+}

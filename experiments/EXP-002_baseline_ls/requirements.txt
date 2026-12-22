@@ -1,9 +1,1 @@
-# Recorded dependencies; not a complete environment lockfile.
-# Python 3.12.16, CUDA 12.6; run used HSE HPC environment nemo312.
---extra-index-url https://download.pytorch.org/whl/cu126
-torch==2.11.0+cu126
-torchaudio==2.11.0+cu126
-lightning==2.6.6
-jiwer==4.0.0
-# Exact source commit; build/install compatibility was not retested locally.
-nemo_toolkit[asr] @ git+https://github.com/NVIDIA-NeMo/Speech.git@7a9b3ffd953fd47e2ed011c036776a2ea9556407
+-r ../../requirements.txt

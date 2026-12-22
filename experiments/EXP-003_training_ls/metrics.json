@@ -1,0 +1,32 @@
+{
+  "snapshot_utc": "2026-12-22T11:35:31Z",
+  "run_id": "4665073_r0",
+  "status": "running_at_snapshot",
+  "gpu": "2 x Tesla V100-SXM2-32GB",
+  "a100_status": "pending_priority",
+  "optimizer_step": 9400,
+  "target_steps": 80000,
+  "validation_count": 68,
+  "latest_validation_step": 9384,
+  "latest_wer_percent": {
+    "dev_clean_val_wer": 3.3260442316532135,
+    "dev_other_val_wer": 8.818795531988144
+  },
+  "best_wer_percent": {
+    "dev_clean_val_wer": 3.298480436205864,
+    "dev_other_val_wer": 8.818795531988144
+  },
+  "initial_accumulated_loss": 1308.8974609375,
+  "latest_accumulated_loss": 29.649221420288086,
+  "nonfinite_logged_loss_count": 0,
+  "peak_allocated_gib_per_gpu": 13.852447986602783,
+  "latest_lr": 0.003133457769482035,
+  "latest_saved_step": 9399,
+  "elapsed_training_hours": 54.64596966703733,
+  "recent_step_median_seconds_all_updates": 17.363289929926395,
+  "remaining_compute_hours_estimate": 408.9475747085595,
+  "recent_logged_full_batch_step_median_seconds": 33.476216859184206,
+  "original_config_sha256": "84e4b09a6b04b65178711238fd489e549634ca6df1398e998dbeba691ae4f09d",
+  "published_config_sha256": "c8dfe4343855412a3fada8a62367184b9a161e8d68c7cb993c453d20a8648231",
+  "source": "HPC audit ZIP; events.jsonl and TensorBoard"
+}

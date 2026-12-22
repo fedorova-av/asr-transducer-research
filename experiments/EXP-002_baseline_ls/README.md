@@ -21,7 +21,7 @@
 | `train_ds.batch_size` | 16 | 32 |
 | `rnnt_reduction` | `mean_volume` | `mean_batch` |
 
-`optim.lr=0.005` и `optim.sched.min_lr=0.0005` совпадают. Значения — поля checkpoint, а не настройки нашего инференса (batch 16). Сопоставление восстановлено по аудиту Base YAML → EXP-001 и сравнению EXP-001 → EXP-002; прямой сырой diff с Base YAML пока не сохранён в репозитории.
+`optim.lr=0.005` и `optim.sched.min_lr=0.0005` совпадают. Значения — поля checkpoint, а не настройки нашего инференса (batch 16). Источник: [восстановленный NeMo config](restored_config.yaml) и [Base YAML](../../configs/fast-conformer_transducer_bpe.yaml).
 
 ## 03 · Requirements
 
@@ -33,7 +33,7 @@
 | CUDA / cuDNN | 12.6 / 91002 |
 | NeMo | 3.1.0+7a9b3ff |
 | GPU | 1 × Tesla V100-SXM2-32GB |
-| Зависимости | [requirements.txt](requirements.txt) (неполный lockfile) |
+| Зависимости | [requirements.txt](requirements.txt) · [HPC snapshot](../../requirements-lock.txt) · [run environment](environment.json) |
 
 ## 04 · Условия обучения и оценки
 
@@ -46,7 +46,7 @@
 | Batch size | 16 |
 | Run / Slurm job | `EXP-002/run-01` / `4654851` |
 
-Precision, seed, нормализация текста и границы замера RTF не подтверждены.
+Seed 42, num_workers 4; lowercase + collapse whitespace. RTF — синхронизированный `model.transcribe()` после smoke warmup, без загрузки модели. Явный precision override отсутствует в скрипте.
 
 ## 05 · Результаты
 
@@ -74,11 +74,13 @@ Precision, seed, нормализация текста и границы зам�
 
 [config.yaml](config.yaml) · [metrics.json](metrics.json) · [requirements.txt](requirements.txt)
 
-- Скрипт: `scripts/evaluate_asr.py`.
+- Скрипт: [evaluate_asr_ls.py](../../scripts/evaluate_asr_ls.py) · [Slurm шаблон](../../slurm/exp002_baseline_ls.sbatch).
 - Результаты HPC: `~/codec-ssl/experiments/EXP-002_baseline_ls/results/4654851/`.
 - Манифест: `data/manifests/test-other.json`.
 - NeMo: [7a9b3ff](https://github.com/NVIDIA-NeMo/Speech/tree/7a9b3ffd953fd47e2ed011c036776a2ea9556407).
 - Checkpoint SHA256: `c396af9aafb1dd5a7f3ab21542ec64e0137f537806e7a3234dcafc7f74f78ab7`.
 - Источники: [Fast Conformer (2023), Table 4](https://arxiv.org/abs/2305.05084) · [NVIDIA NGC](https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/stt_en_fastconformer_transducer_large_ls/1.0.0).
 
-`config.yaml` и `metrics.json` восстановлены по результатам запуска. Исходный resolved config, команда Slurm и полный environment ещё не выгружены с HPC; повторный запуск не проводился.
+`config.yaml` — сводка параметров оценки. `metrics.json`, [архитектура и SHA256](architecture.json), [restored config](restored_config.yaml), [decoding](decoding.yaml) и [run environment](environment.json) получены из артефактов job 4654851; SHA256 скрипта совпадает. HPC hostname удалён. Повторный запуск не проводился.
+
+Для повторной оценки: поместить checkpoint по пути из `config.yaml`, подготовить манифест командой `python scripts/prepare_librispeech.py --data-root /path/to/LibriSpeech`; из корня проекта в GPU-окружении выполнить `python scripts/evaluate_asr_ls.py`.

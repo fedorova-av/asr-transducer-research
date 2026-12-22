@@ -4,7 +4,7 @@
 
 ## 01 · Гипотеза и критерий успеха
 
-Воспроизвести WER NVIDIA на LibriSpeech test-other: 3,80% (greedy).
+Проверить pretrained checkpoint на LibriSpeech test-other (greedy): 3,79% в [Table 5](https://arxiv.org/abs/2305.05084), 3,80% в model card NVIDIA.
 
 ## 02 · Что изменилось
 
@@ -22,18 +22,18 @@
 | `optim.lr` | `0.005` | `0.0025` |
 | `optim.sched.min_lr` | `0.0005` | `1e-6` |
 
-`tokenizer.type=bpe` и `rnnt_reduction=mean_volume` совпадают. Значения — поля checkpoint, а не доказательство фактического batch size обучения NVIDIA и не настройки нашего инференса (batch 16). Источник: предыдущий аудит извлечённого `model_config.yaml`; сырой diff пока не сохранён в репозитории.
+`tokenizer.type=bpe` и `rnnt_reduction=mean_volume` совпадают. Значения — поля checkpoint, а не доказательство фактического batch size обучения NVIDIA и не настройки нашего инференса (batch 16). Источник: [восстановленный NeMo config](restored_config.yaml), выгруженный с HPC, и [Base YAML](../../configs/fast-conformer_transducer_bpe.yaml).
 
 ## 03 · Requirements
 
 | Параметр | Значение |
 |---|---|
 | Среда | HSE HPC · `nemo312` |
-| Python | 3.12 (patch не подтверждён) |
+| Python | 3.12.16 |
 | PyTorch / CUDA | 2.11.0+cu126 / 12.6 |
 | NeMo | 3.1.0+7a9b3ff |
 | GPU | 1 × Tesla V100-SXM2-32GB |
-| Зависимости | [requirements.txt](requirements.txt) (неполный lockfile) |
+| Зависимости | [requirements.txt](requirements.txt) · [HPC snapshot](../../requirements-lock.txt) · [run environment](environment.json) |
 
 ## 04 · Условия обучения и оценки
 
@@ -46,38 +46,40 @@
 | Batch size | 16 |
 | Run / Slurm job | `EXP-001/run-01` / `4654848` |
 
-Precision, seed, нормализация текста и границы замера RTF не подтверждены.
+Seed 42, num_workers 4; lowercase + collapse whitespace. RTF — синхронизированный `model.transcribe()` после smoke warmup, без загрузки модели. Явный precision override отсутствует в скрипте.
 
 ## 05 · Результаты
 
-| Метрика | [NVIDIA](https://huggingface.co/nvidia/stt_en_fastconformer_transducer_large) | EXP-001 |
-|---|---:|---:|
-| WER test-other, % ↓ | 3,80 | **3,8018** |
-| WER test-clean, % ↓ | 1,80 | — |
-| CER test-other, % ↓ | — | 1,4698 |
-| RTF ↓ | — | 0,001713 |
-| Inference, s | — | 32,9389 |
-| Throughput, × realtime | — | 583,795 |
-| Peak GPU allocated, GiB | — | 1,307 |
-| Peak GPU reserved, GiB | — | 1,520 |
+| Метрика | Table 5 | [NVIDIA model card](https://huggingface.co/nvidia/stt_en_fastconformer_transducer_large) | EXP-001 |
+|---|---:|---:|---:|
+| WER test-other, % ↓ | 3,79 | 3,80 | **3,8018** |
+| WER test-clean, % ↓ | — | 1,80 | — |
+| CER test-other, % ↓ | — | — | 1,4698 |
+| RTF ↓ | — | — | 0,001713 |
+| Inference, s | — | — | 32,9389 |
+| Throughput, × realtime | — | — | 583,795 |
+| Peak GPU allocated, GiB | — | — | 1,307 |
+| Peak GPU reserved, GiB | — | — | 1,520 |
 
 Скорость и память — инференс test-other. — нет результата.
 
 ## 06 · Вывод и решение
 
-- WER test-other совпадает с опубликованным при округлении до двух знаков: 3,80%.
-- Test-clean и полный протокол измерения скорости ещё не подтверждены.
+- WER test-other совпадает с model card при округлении до двух знаков; отличие от Table 5 составляет +0,01185 п. п.
+- Test-clean ещё не оценён. Обучение не проводилось.
 - Далее: EXP-002 (Large LS).
 
 ## 07 · Воспроизведение
 
 [config.yaml](config.yaml) · [metrics.json](metrics.json) · [requirements.txt](requirements.txt)
 
-- Скрипт: `scripts/evaluate_asr.py`.
+- Скрипт: [evaluate_asr.py](../../scripts/evaluate_asr.py) · [Slurm шаблон](../../slurm/exp001_baseline.sbatch).
 - Результаты HPC: `~/codec-ssl/experiments/EXP-001_baseline/results/4654848/`.
 - Манифест: `data/manifests/test-other.json`.
 - NeMo: [7a9b3ff](https://github.com/NVIDIA-NeMo/Speech/tree/7a9b3ffd953fd47e2ed011c036776a2ea9556407).
 - Checkpoint SHA256: `859fcd9d4d2e995b459f06e33fbf41d2feccc150029980f72bd0b9c7d41bca63`.
 - Источники: [Fast Conformer (2023), Table 5](https://arxiv.org/abs/2305.05084) и [model card NVIDIA](https://huggingface.co/nvidia/stt_en_fastconformer_transducer_large).
 
-`config.yaml` и `metrics.json` восстановлены по результатам запуска. Исходный resolved config, команда Slurm и полный environment ещё не выгружены с HPC; повторный запуск не проводился.
+`config.yaml` — сводка параметров оценки. `metrics.json`, [архитектура и SHA256](architecture.json), [restored config](restored_config.yaml), [decoding](decoding.yaml) и [run environment](environment.json) получены из артефактов job 4654848; SHA256 скрипта совпадает. HPC hostname удалён. Повторный запуск не проводился.
+
+Для повторной оценки: поместить checkpoint по пути из `config.yaml`, подготовить манифест командой `python scripts/prepare_librispeech.py --data-root /path/to/LibriSpeech`; из корня проекта в GPU-окружении выполнить `python scripts/evaluate_asr.py`.
