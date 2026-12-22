@@ -8,7 +8,21 @@
 
 ## 02 · Что изменилось
 
-Pretrained [`nvidia/stt_en_fastconformer_transducer_large`](https://huggingface.co/nvidia/stt_en_fastconformer_transducer_large), обученная на NeMo ASRSET 3.0. Без изменений архитектуры, весов и дообучения.
+- **Base configuration:** [`fast-conformer_transducer_bpe.yaml`](https://github.com/NVIDIA-NeMo/Speech/blob/main/examples/asr/conf/fastconformer/fast-conformer_transducer_bpe.yaml) ([версия сравнения: `7a9b3ff`](https://github.com/NVIDIA-NeMo/Speech/blob/7a9b3ffd953fd47e2ed011c036776a2ea9556407/examples/asr/conf/fastconformer/fast-conformer_transducer_bpe.yaml)).
+- **Pretrained checkpoint:** [`nvidia/stt_en_fastconformer_transducer_large`](https://huggingface.co/nvidia/stt_en_fastconformer_transducer_large), NeMo ASRSET 3.0.
+- **Архитектура:** основные параметры совпадают с YAML: encoder 17 × 512, 8 heads, DW-striding, kernel 9; LSTM 1 × 640; Joint 640. Веса и модель при оценке не изменяли.
+
+**Отличия сохранённой конфигурации checkpoint от Base YAML**
+
+| Параметр | Base YAML | EXP-001 checkpoint |
+|---|---|---|
+| Корпус обучения | Задаётся манифестом | NeMo ASRSET 3.0 |
+| `tokenizer.dir` | `???` | `/tokenizers/NeMo_ASR_SET/English/asr_set_3.0/tokenizer_spe_unigram_v1024` |
+| `train_ds.batch_size` | 16 | 1 |
+| `optim.lr` | `0.005` | `0.0025` |
+| `optim.sched.min_lr` | `0.0005` | `1e-6` |
+
+`tokenizer.type=bpe` и `rnnt_reduction=mean_volume` совпадают. Значения — поля checkpoint, а не доказательство фактического batch size обучения NVIDIA и не настройки нашего инференса (batch 16). Источник: предыдущий аудит извлечённого `model_config.yaml`; сырой diff пока не сохранён в репозитории.
 
 ## 03 · Requirements
 

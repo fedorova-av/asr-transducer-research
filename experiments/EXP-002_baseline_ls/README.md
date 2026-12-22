@@ -8,7 +8,20 @@
 
 ## 02 · Что изменилось
 
-Вместо pretrained Large (EXP-001, NeMo ASRSET 3.0) используется [Large LS](https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/stt_en_fastconformer_transducer_large_ls/1.0.0), обученная на LibriSpeech. Архитектуру и веса не изменяли, дообучение не проводилось.
+- **Base configuration:** [`fast-conformer_transducer_bpe.yaml`](https://github.com/NVIDIA-NeMo/Speech/blob/main/examples/asr/conf/fastconformer/fast-conformer_transducer_bpe.yaml) ([версия сравнения: `7a9b3ff`](https://github.com/NVIDIA-NeMo/Speech/blob/7a9b3ffd953fd47e2ed011c036776a2ea9556407/examples/asr/conf/fastconformer/fast-conformer_transducer_bpe.yaml)).
+- **Pretrained checkpoint:** [`stt_en_fastconformer_transducer_large_ls`](https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/stt_en_fastconformer_transducer_large_ls/1.0.0), LibriSpeech.
+- **Архитектура:** по сравнению конфигураций основные параметры совпадают с YAML: encoder 17 × 512, 8 heads, subsampling ×8, kernel 9; LSTM 1 × 640; Joint 640. Веса и модель при оценке не изменяли.
+
+**Отличия сохранённой конфигурации checkpoint от Base YAML**
+
+| Параметр | Base YAML | EXP-002 checkpoint |
+|---|---|---|
+| Корпус обучения | Задаётся манифестом | LibriSpeech |
+| `tokenizer.dir` | `???` | `/ws/tokenizers/convergence/tokenizer_spe_unigram_v1024` |
+| `train_ds.batch_size` | 16 | 32 |
+| `rnnt_reduction` | `mean_volume` | `mean_batch` |
+
+`optim.lr=0.005` и `optim.sched.min_lr=0.0005` совпадают. Значения — поля checkpoint, а не настройки нашего инференса (batch 16). Сопоставление восстановлено по аудиту Base YAML → EXP-001 и сравнению EXP-001 → EXP-002; прямой сырой diff с Base YAML пока не сохранён в репозитории.
 
 ## 03 · Requirements
 
