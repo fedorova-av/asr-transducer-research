@@ -1,85 +1,73 @@
-# EXP-001 · Fast Conformer Transducer Large
+# EXP-001 — Fast Conformer Transducer Large
 
-**Дата:** 2026-12-18 · **Статус:** test-other завершён; test-clean не подтверждён.
+Дата: 2026-12-18
 
-## 01 · Гипотеза и критерий успеха
+Статус: test-other завершён; test-clean не оценён.
 
-Проверить pretrained checkpoint на LibriSpeech test-other (greedy): 3,79% в [Table 5](https://arxiv.org/abs/2305.05084), 3,80% в model card NVIDIA.
+## Цель
 
-## 02 · Что изменилось
+Воспроизвести результат pretrained Fast Conformer Transducer Large на LibriSpeech test-other: 3.79% WER в [Fast Conformer (2023), Table 5](https://arxiv.org/abs/2305.05084).
 
-- **Base configuration:** [`fast-conformer_transducer_bpe.yaml`](https://github.com/NVIDIA-NeMo/Speech/blob/main/examples/asr/conf/fastconformer/fast-conformer_transducer_bpe.yaml) ([версия сравнения: `7a9b3ff`](https://github.com/NVIDIA-NeMo/Speech/blob/7a9b3ffd953fd47e2ed011c036776a2ea9556407/examples/asr/conf/fastconformer/fast-conformer_transducer_bpe.yaml)).
-- **Pretrained checkpoint:** [`nvidia/stt_en_fastconformer_transducer_large`](https://huggingface.co/nvidia/stt_en_fastconformer_transducer_large), NeMo ASRSET 3.0.
-- **Архитектура:** основные параметры совпадают с YAML: encoder 17 × 512, 8 heads, DW-striding, kernel 9; LSTM 1 × 640; Joint 640. Веса и модель при оценке не изменяли.
+Модель: [nvidia/stt_en_fastconformer_transducer_large](https://huggingface.co/nvidia/stt_en_fastconformer_transducer_large), обученная на NeMo ASRSET 3.0. Веса и архитектура не изменялись, обучение не проводилось.
 
-**Отличия сохранённой конфигурации checkpoint от Base YAML**
+## Конфигурация
 
-| Параметр | Base YAML | EXP-001 checkpoint |
+[Базовый YAML NeMo](../../configs/fast-conformer_transducer_bpe.yaml) ([upstream commit 7a9b3ff](https://github.com/NVIDIA-NeMo/Speech/blob/7a9b3ffd953fd47e2ed011c036776a2ea9556407/examples/asr/conf/fastconformer/fast-conformer_transducer_bpe.yaml)).
+
+| Параметр | Значение |
+|---|---|
+| Encoder | Fast Conformer, 17 × 512, 8 heads, DW-striding ×8, kernel 9 |
+| Prediction network / Joint | LSTM 640 (1 слой) / 640 |
+| Loss | RNN-T, mean_volume |
+| Tokenizer | SentencePiece Unigram, 1024 токена |
+| Parameters | 114.10 млн |
+| Dataset | LibriSpeech test-other, 2939 записей |
+| GPU | Tesla V100-SXM2-32GB |
+| Decoding | greedy_batch, max_symbols=10 |
+| Batch size / workers / seed | 16 / 4 / 42 |
+| Precision | Явно не переопределялась |
+
+Отличия сохранённой конфигурации checkpoint от базового YAML:
+
+| Параметр | Base YAML | Checkpoint |
 |---|---|---|
-| Корпус обучения | Задаётся манифестом | NeMo ASRSET 3.0 |
 | `tokenizer.dir` | `???` | `/tokenizers/NeMo_ASR_SET/English/asr_set_3.0/tokenizer_spe_unigram_v1024` |
 | `train_ds.batch_size` | 16 | 1 |
-| `optim.lr` | `0.005` | `0.0025` |
-| `optim.sched.min_lr` | `0.0005` | `1e-6` |
+| `optim.lr` | 0.005 | 0.0025 |
+| `optim.sched.min_lr` | 0.0005 | 1e-6 |
 
-`tokenizer.type=bpe` и `rnnt_reduction=mean_volume` совпадают. Значения — поля checkpoint, а не доказательство фактического batch size обучения NVIDIA и не настройки нашего инференса (batch 16). Источник: [восстановленный NeMo config](restored_config.yaml), выгруженный с HPC, и [Base YAML](../../configs/fast-conformer_transducer_bpe.yaml).
+Это параметры сохранённого checkpoint, а не подтверждённые настройки исходного обучения NVIDIA или нашего инференса. [Restored config](restored_config.yaml).
 
-## 03 · Requirements
+## Результаты
 
-| Параметр | Значение |
-|---|---|
-| Среда | HSE HPC · `nemo312` |
-| Python | 3.12.16 |
-| PyTorch / CUDA | 2.11.0+cu126 / 12.6 |
-| NeMo | 3.1.0+7a9b3ff |
-| GPU | 1 × Tesla V100-SXM2-32GB |
-| Зависимости | [requirements.txt](../../requirements/requirements.txt) · [HPC snapshot](../../requirements/requirements-lock.txt) · [run environment](environment.json) |
+| Метрика | Статья (Table 5) | EXP-001 |
+|---|---:|---:|
+| Test-other WER, % ↓ | 3.79 | 3.80 |
+| Test-other CER, % ↓ | — | 1.47 |
+| RTF ↓ | — | 0.001713 |
+| Inference, s ↓ | — | 32.94 |
+| Throughput, × realtime ↑ | — | 583.80 |
+| Peak GPU allocated, GiB ↓ | — | 1.31 |
+| Peak GPU reserved, GiB ↓ | — | 1.52 |
 
-## 04 · Условия обучения и оценки
+Нормализация: lowercase и collapse whitespace. RTF измерен на test-other синхронизированным `model.transcribe()` после прогрева, без загрузки модели.
 
-| Параметр | Значение |
-|---|---|
-| Модель | Fast Conformer Large + LSTM predictor + RNN-T Joint |
-| Токенизатор | SentencePiece Unigram, 1 024 токена (model card) |
-| Данные | LibriSpeech test-other, 2 939 записей |
-| Декодирование | `greedy_batch`, `max_symbols=10` |
-| Batch size | 16 |
-| Run / Slurm job | `EXP-001/run-01` / `4654848` |
+## Вывод
 
-Seed 42, num_workers 4; lowercase + collapse whitespace. RTF — синхронизированный `model.transcribe()` после smoke warmup, без загрузки модели. Явный precision override отсутствует в скрипте.
+WER 3.8018% отличается от Table 5 на +0.01185 п.п. и при округлении совпадает с [model card NVIDIA](https://huggingface.co/nvidia/stt_en_fastconformer_transducer_large) (3.80%). Test-clean не оценён. Следующий этап — EXP-002 (Large LS).
 
-## 05 · Результаты
+## Воспроизведение
 
-| Метрика | Table 5 | [NVIDIA model card](https://huggingface.co/nvidia/stt_en_fastconformer_transducer_large) | EXP-001 |
-|---|---:|---:|---:|
-| WER test-other, % ↓ | 3,79 | 3,80 | **3,8018** |
-| WER test-clean, % ↓ | — | 1,80 | — |
-| CER test-other, % ↓ | — | — | 1,4698 |
-| RTF ↓ | — | — | 0,001713 |
-| Inference, s | — | — | 32,9389 |
-| Throughput, × realtime | — | — | 583,795 |
-| Peak GPU allocated, GiB | — | — | 1,307 |
-| Peak GPU reserved, GiB | — | — | 1,520 |
+- [Сводка параметров оценки](config.yaml) (реконструирована после запуска; не является исполняемым конфигом).
+- [Архитектура и SHA256](architecture.json) · [Декодирование](decoding.yaml) · [Метрики](metrics.json).
+- [Окружение запуска](environment.json) · [Зависимости](../../requirements/requirements.txt) · [HPC snapshot](../../requirements/requirements-lock.txt).
+- [Скрипт оценки](../../scripts/evaluate_asr.py) · [Slurm-шаблон](../../slurm/exp001_baseline.sbatch).
 
-Скорость и память — инференс test-other. — нет результата.
+Исторический Slurm job: 4654848; результаты из `~/codec-ssl/experiments/EXP-001_baseline/results/4654848/`. SHA256 исходного скрипта подтверждён, повторный запуск после переноса не проводился. HPC hostname удалён из метаданных.
 
-## 06 · Вывод и решение
+При наличии установленного GPU-окружения и checkpoint по пути из `config.yaml`:
 
-- WER test-other совпадает с model card при округлении до двух знаков; отличие от Table 5 составляет +0,01185 п. п.
-- Test-clean ещё не оценён. Обучение не проводилось.
-- Далее: EXP-002 (Large LS).
-
-## 07 · Воспроизведение
-
-[config.yaml](config.yaml) · [metrics.json](metrics.json) · [requirements.txt](../../requirements/requirements.txt)
-
-- Скрипт: [evaluate_asr.py](../../scripts/evaluate_asr.py) · [Slurm шаблон](../../slurm/exp001_baseline.sbatch).
-- Результаты HPC: `~/codec-ssl/experiments/EXP-001_baseline/results/4654848/`.
-- Манифест: `data/manifests/test-other.json`.
-- NeMo: [7a9b3ff](https://github.com/NVIDIA-NeMo/Speech/tree/7a9b3ffd953fd47e2ed011c036776a2ea9556407).
-- Checkpoint SHA256: `859fcd9d4d2e995b459f06e33fbf41d2feccc150029980f72bd0b9c7d41bca63`.
-- Источники: [Fast Conformer (2023), Table 5](https://arxiv.org/abs/2305.05084) и [model card NVIDIA](https://huggingface.co/nvidia/stt_en_fastconformer_transducer_large).
-
-`config.yaml` — сводка параметров оценки. `metrics.json`, [архитектура и SHA256](architecture.json), [restored config](restored_config.yaml), [decoding](decoding.yaml) и [run environment](environment.json) получены из артефактов job 4654848; SHA256 скрипта совпадает. HPC hostname удалён. Повторный запуск не проводился.
-
-Для повторной оценки: поместить checkpoint по пути из `config.yaml`, подготовить манифест командой `python scripts/prepare_librispeech.py --data-root /path/to/LibriSpeech`; из корня проекта в GPU-окружении выполнить `python scripts/evaluate_asr.py`.
+```bash
+python scripts/prepare_librispeech.py --data-root /path/to/LibriSpeech
+python scripts/evaluate_asr.py
+```
