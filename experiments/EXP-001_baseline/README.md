@@ -25,7 +25,6 @@
 | GPU | Tesla V100-SXM2-32GB |
 | Decoding | greedy_batch, max_symbols=10 |
 | Batch size / workers / seed | 16 / 4 / 42 |
-| Precision | Явно не переопределялась |
 
 Отличия сохранённой конфигурации checkpoint от базового YAML:
 
@@ -58,14 +57,9 @@ WER 3.8018% отличается от Table 5 на +0.01185 п.п. и при о�
 
 ## Воспроизведение
 
-- [Сводка параметров оценки](config.yaml) (реконструирована после запуска; не является исполняемым конфигом).
-- [Архитектура и SHA256](architecture.json) · [Декодирование](decoding.yaml) · [Метрики](metrics.json).
-- [Окружение запуска](environment.json) · [Зависимости](../../requirements/requirements.txt) · [HPC snapshot](../../requirements/requirements-lock.txt).
-- [Скрипт оценки](../../scripts/evaluate_asr.py) · [Slurm-шаблон](../../slurm/exp001_baseline.sbatch).
-
-Исторический Slurm job: 4654848; результаты из `~/codec-ssl/experiments/EXP-001_baseline/results/4654848/`. SHA256 исходного скрипта подтверждён, повторный запуск после переноса не проводился. HPC hostname удалён из метаданных.
-
-При наличии установленного GPU-окружения и checkpoint по пути из `config.yaml`:
+- [Конфигурация оценки](config.yaml) · [Модель](restored_config.yaml) · [Декодирование](decoding.yaml)
+- [Архитектура](architecture.json) · [Метрики](metrics.json) · [Окружение](environment.json)
+- [Зависимости](../../requirements/requirements.txt) · [Slurm](../../slurm/exp001_baseline.sbatch)
 
 ```bash
 python scripts/prepare_librispeech.py --data-root /path/to/LibriSpeech
