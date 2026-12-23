@@ -57,7 +57,7 @@ V100 работает, но сравнение GPU пока невозможно
 
 ## Воспроизведение
 
-[Requirements](requirements.txt) · [HPC environment](../../environment.json) · [Training script](../../scripts/train_full.py) · [V100 Slurm](../../slurm/full_v100.sbatch) · [A100 Slurm](../../slurm/full_a100.sbatch)
+[Requirements](../../requirements/requirements.txt) · [HPC environment](../../requirements/environment.json) · [Training script](../../scripts/train_full.py) · [V100 Slurm](../../slurm/full_v100.sbatch) · [A100 Slurm](../../slurm/full_a100.sbatch)
 
 ### Онлайн-мониторинг TensorBoard
 
@@ -87,7 +87,7 @@ sbatch slurm/full_v100.sbatch
 Графики можно обновить из нового audit ZIP локально:
 
 ```bash
-python -m pip install -r requirements-plot.txt
+python -m pip install -r requirements/requirements-plot.txt
 python scripts/plot_tensorboard.py /path/to/asr_repo_audit.zip --output experiments/EXP-003_training_ls/figures
 ```
 

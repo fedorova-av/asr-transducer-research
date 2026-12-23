@@ -33,7 +33,7 @@
 | CUDA / cuDNN | 12.6 / 91002 |
 | NeMo | 3.1.0+7a9b3ff |
 | GPU | 1 × Tesla V100-SXM2-32GB |
-| Зависимости | [requirements.txt](requirements.txt) · [HPC snapshot](../../requirements-lock.txt) · [run environment](environment.json) |
+| Зависимости | [requirements.txt](../../requirements/requirements.txt) · [HPC snapshot](../../requirements/requirements-lock.txt) · [run environment](environment.json) |
 
 ## 04 · Условия обучения и оценки
 
@@ -72,7 +72,7 @@ Seed 42, num_workers 4; lowercase + collapse whitespace. RTF — синхрон�
 
 ## 07 · Воспроизведение
 
-[config.yaml](config.yaml) · [metrics.json](metrics.json) · [requirements.txt](requirements.txt)
+[config.yaml](config.yaml) · [metrics.json](metrics.json) · [requirements.txt](../../requirements/requirements.txt)
 
 - Скрипт: [evaluate_asr_ls.py](../../scripts/evaluate_asr_ls.py) · [Slurm шаблон](../../slurm/exp002_baseline_ls.sbatch).
 - Результаты HPC: `~/codec-ssl/experiments/EXP-002_baseline_ls/results/4654851/`.

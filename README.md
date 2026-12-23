@@ -17,6 +17,7 @@
 
 ## Структура репозитория
 
+- `requirements/` — зависимости и окружение.
 - `configs/` — конфигурации моделей и экспериментов.
 - `scripts/` — подготовка данных, обучение и оценка моделей.
 - `slurm/` — запуск экспериментов на HPC.
@@ -30,11 +31,11 @@
 - NeMo 3.1.0 (`7a9b3ff`)
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements/requirements.txt
 ```
 
-[Зафиксированные зависимости](requirements-lock.txt) ·
-[Окружение](environment.json)
+[Зафиксированные зависимости](requirements/requirements-lock.txt) ·
+[Окружение](requirements/environment.json)
 
 ## Источники
 

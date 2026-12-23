@@ -19,7 +19,7 @@
 - **Среда:** {Python, PyTorch, CUDA, NeMo, commit}.
 - **Ресурсы:** {GPU, RAM/VRAM, дисковое пространство}.
 - **Данные и артефакты:** {датасет, манифесты, tokenizer, checkpoint}.
-- [requirements.txt](requirements.txt)
+- [requirements.txt](../../requirements/requirements.txt)
 
 ## 04 · Условия обучения и оценки
 
@@ -54,7 +54,7 @@
 
 ## 07 · Воспроизведение
 
-[config.yaml](config.yaml) · [metrics.json](metrics.json) · [requirements.txt](requirements.txt)
+[config.yaml](config.yaml) · [metrics.json](metrics.json) · [requirements.txt](../../requirements/requirements.txt)
 
 <details>
 <summary>Команды запуска</summary>
