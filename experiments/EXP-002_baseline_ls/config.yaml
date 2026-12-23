@@ -1,46 +1,30 @@
-# Reconstructed evaluation metadata; NOT the original resolved Hydra config.
+# Reconstructed evaluation configuration.
+
 experiment_id: EXP-002
-run_id: EXP-002/run-01
 job_id: 4654851
-mode: pretrained_evaluation
+
 model:
   id: stt_en_fastconformer_transducer_large_ls
-  source: https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/stt_en_fastconformer_transducer_large_ls/1.0.0
-  training_corpus: LibriSpeech
   checkpoint: checkpoints/pretrained/stt_en_fastconformer_transducer_large_ls.nemo
-  checkpoint_sha256: c396af9aafb1dd5a7f3ab21542ec64e0137f537806e7a3234dcafc7f74f78ab7
-  training: false
-  tokenizer: sentencepiece_unigram
-  vocabulary_size: 1024
+
 data:
-  corpus: LibriSpeech
+  dataset: LibriSpeech
   split: test-other
   manifest: data/manifests/test-other.json
   records: 2939
-  audio_hours: 5.341547
+
 evaluation:
-  script: scripts/evaluate_asr_ls.py
   batch_size: 16
-  decoding:
-    strategy: greedy_batch
-    max_symbols: 10
-  precision: null # No explicit precision override in original script
+  num_workers: 4
   seed: 42
+  decoding: greedy_batch
+  max_symbols: 10
+  precision: null
   text_normalization: lowercase and collapse whitespace
-  rtf_measurement_scope: synchronized transcribe after smoke warmup; excludes model load
-environment:
-  platform: HSE HPC
-  name: nemo312
-  python: '3.12.16'
-  nemo: '3.1.0+7a9b3ff'
-  nemo_commit: 7a9b3ffd953fd47e2ed011c036776a2ea9556407
-  torch: '2.11.0+cu126'
-  torchaudio: '2.11.0+cu126'
-  lightning: '2.6.6'
-  jiwer: '4.0.0'
-  cuda: '12.6'
-  cudnn: 91002
-  gpu: Tesla V100-SXM2-32GB
-provenance:
-  resolved_config_available: true
-  cluster_results: ~/codec-ssl/experiments/EXP-002_baseline_ls/results/4654851/
+
+artifacts:
+  model_config: restored_config.yaml
+  decoding_config: decoding.yaml
+  architecture: architecture.json
+  environment: environment.json
+  metrics: metrics.json
