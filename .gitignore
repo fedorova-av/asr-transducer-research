@@ -1,30 +1,43 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Secrets
 .env*
 *.key
 *.pem
 *password*
+
+# Data and model weights
+data/
+LibriSpeech/
+checkpoints/
 *.nemo
 *.ckpt
 *.pt
 *.pth
 *.safetensors
+
+# Archives and temporary files
 *.zip
 *.tar*
 *.part
-*.log
-*.out
-*.err
-events.out.tfevents*
-data/
-LibriSpeech/
-checkpoints/
+*.partial
+*.tmp
+
+# Logs and experiment outputs
 logs/
 tensorboard/
 predictions/
 outputs/
-.venv/
-__pycache__/
-experiments/*/results/
-experiments/*/full/*/results/
-experiments/*/benchmark/*/results/
+experiments/**/results/
+*.log
+*.out
+*.err
+events.out.tfevents*
+
+# Training control
 writer.lock
 STOP
