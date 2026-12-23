@@ -1,26 +1,30 @@
 {
+  "experiment_id": "EXP-NNN",
   "runs": [
     {
-      "run_id": "EXP-NNN/run-01",
+      "run_id": "run-01",
       "status": "planned",
+      "git_commit": null,
+      "config": null,
       "seed": null,
-      "commit": null,
-      "config": "config.yaml",
-      "checkpoint": null,
-      "wer_percent": {
-        "test-clean": null,
-        "test-other": null
+      "training": {
+        "optimizer_steps": null,
+        "gpu_hours": null
       },
-      "rtf": null,
-      "peak_gpu_gib": null,
-      "gpu_hours": null,
-      "failure": null,
-      "cer_percent": {
-        "test-clean": null,
-        "test-other": null
-      },
-      "rtf_split": null,
-      "peak_gpu_reserved_gib": null
+      "evaluation": {
+        "test-clean": {
+          "wer_percent": null,
+          "cer_percent": null,
+          "rtf": null,
+          "peak_gpu_allocated_gib": null
+        },
+        "test-other": {
+          "wer_percent": null,
+          "cer_percent": null,
+          "rtf": null,
+          "peak_gpu_allocated_gib": null
+        }
+      }
     }
   ]
 }

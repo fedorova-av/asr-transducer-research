@@ -1,69 +1,62 @@
-# EXP-{NNN} · {Название}
+# EXP-NNN — Название эксперимента
 
-**Автор:** {имя} · **Дата:** {ГГГГ-ММ-ДД} · **Статус:** {статус}
+Дата: YYYY-MM-DD
 
-<!-- Добавить ссылки на Weeek, Git commit и TensorBoard, если доступны. -->
+Статус: planned / running / completed / failed
 
-## 01 · Гипотеза и критерий успеха
+## Цель
 
-{Гипотеза, метрика, порог успеха и ограничения.}
+Цель, гипотеза и критерий успеха.
 
-## 02 · Что изменилось
+Baseline: ...
 
-**Baseline:** {ID или исходная модель}.
-
-- {Компонент}: {было} → {стало}.
-
-## 03 · Requirements
-
-- **Среда:** {Python, PyTorch, CUDA, NeMo, commit}.
-- **Ресурсы:** {GPU, RAM/VRAM, дисковое пространство}.
-- **Данные и артефакты:** {датасет, манифесты, tokenizer, checkpoint}.
-- [requirements.txt](../../requirements/requirements.txt)
-
-## 04 · Условия обучения и оценки
+## Конфигурация
 
 | Параметр | Значение |
 |---|---|
-| Архитектура | {encoder, predictor, joint, loss} |
-| Инициализация | {checkpoint / с нуля, freeze} |
-| Данные | {split, версии, нормализация} |
-| Обучение | {GPU, precision, batch, steps, seed} |
-| Оценка | {выбор checkpoint, decoder, beam, batch} |
-| RTF | {GPU, precision, warmup, границы замера} |
+| Encoder | — |
+| Prediction network | — |
+| Joint network | — |
+| Loss | — |
+| Dataset | — |
+| Инициализация | — |
+| Tokenizer | — |
+| GPU | — |
+| Precision | — |
+| Global batch size | — |
+| Optimizer / LR | — |
+| Training steps | — |
+| Decoding | — |
+| Seed | — |
 
-## 05 · Результаты
+Отличия от базовой конфигурации:
 
-**Run ID:** {ID и число запусков}
+- ...
 
-| Метрика | Baseline | Experiment | Δ |
+## Результаты
+
+| Метрика | Baseline | Experiment | Δ, п.п. или % |
 |---|---:|---:|---:|
-| WER ↓, % · {split} | — | — | — |
-| CER ↓, % · {split} | — | — | — |
+| WER test-clean, % ↓ | — | — | — |
+| WER test-other, % ↓ | — | — | — |
+| CER, % ↓ | — | — | — |
 | RTF ↓ | — | — | — |
-| Peak GPU, GiB ↓ | — | — | — |
-| GPU·h ↓ | — | — | — |
+| Peak GPU allocated, GiB ↓ | — | — | — |
+| GPU-hours ↓ | — | — | — |
 
-<!-- Δ = experiment − baseline. Сопоставлять одинаковые условия; для повторов указывать mean ± std. -->
+Графики и дополнительные метрики при необходимости.
 
-## 06 · Вывод и решение
+## Вывод
 
-- **Критерий:** {выполнен / нет / недостаточно данных}.
-- **Результат:** {числа и ограничения}.
-- **Далее:** {решение}.
+Результат проверки гипотезы, ограничения и дальнейшие шаги.
 
-## 07 · Воспроизведение
+## Воспроизведение
 
-[config.yaml](config.yaml) · [metrics.json](metrics.json) · [requirements.txt](../../requirements/requirements.txt)
-
-<details>
-<summary>Команды запуска</summary>
+- Конфигурация: ...
+- [Зависимости](../../requirements/requirements.txt)
+- [Метрики](metrics.json)
+- TensorBoard: ...
 
 ```bash
-# Train / eval
-{команды}
+# Команды запуска
 ```
-
-</details>
-
-<!-- Указать источники конфигов и метрик; отсутствующие параметры отметить явно. -->
