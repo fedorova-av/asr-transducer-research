@@ -1,94 +1,104 @@
-# EXP-003 · Fast Conformer Transducer Large LS, training from scratch
+# EXP-003 — Fast Conformer Transducer Large LS (from scratch)
 
-**Статус на 22.12.2026, 11:35 UTC:** V100 обучается; A100 в очереди (Priority). Результаты промежуточные.
+Статус: обучение не завершено. Последний опубликованный снимок — 2026-12-22, 11:35 UTC (V100, шаг 9400).
 
-## Цель и конфигурация
+## Цель
 
-Воспроизвести результат [Fast Conformer (2023), Table 4](https://arxiv.org/abs/2305.05084): WER 4,99% на LibriSpeech test-other без pretrained weights.
+Воспроизвести результат [Fast Conformer (2023), Table 4](https://arxiv.org/abs/2305.05084): 4.99% WER на LibriSpeech test-other при обучении с нуля.
 
-| Параметр | Статья | EXP-003 |
-|---|---|---|
-| Train | LibriSpeech | 960h (281 187 записей после фильтра 0,1–20 s; 960,71 h) |
-| Encoder | Fast Conformer Large | 17 × 512, 8 heads, DW-striding ×8, kernel 9 |
-| Predictor / Joint | RNN-T | LSTM 1 × 640 / Joint 640 |
-| Tokenizer | Unigram 1024 | Unigram 1024 |
-| Optimizer / schedule | AdamW / cosine | AdamW / CosineAnnealing |
-| Peak LR / warmup | 0,005 / 15 000 | 0,005 / 15 000 |
-| Steps / global batch | 80 000 / 2048 | 80 000 / 2048 nominal |
-| GPUs | 32 | 2, DDP |
-| Checkpoint averaging | Last 5 | Сохранение 5 весовых checkpoint каждые 1000 шагов; averaging ещё не проведён |
+## Конфигурация
 
-[Конфиг V100](full/v100/configs/training.yaml) · [Конфиг A100](full/a100/configs/training.yaml). Номинальный global batch = 16 × 2 × 64; хвосты эпох могут содержать неполный batch. V100 использует `16-mixed`, A100 — `bf16-mixed`.
+[Базовый YAML NeMo](../../configs/fast-conformer_transducer_bpe.yaml) · [V100](full/v100/configs/training.yaml) · [A100](full/a100/configs/training.yaml)
 
-**Данные:** 281 241 train-запись до фильтрации (961,05 h), dev-clean 2 703, dev-other 2 864, test-clean 2 620, test-other 2 939. Пересечений дикторов и utterance ID при аудите не обнаружено. [Dataset audit](dataset_audit.json).
+| Параметр | Значение |
+|---|---|
+| Encoder | Fast Conformer, 17 × 512, 8 heads, DW-striding ×8, kernel 9 |
+| Prediction network / Joint | LSTM 640 (1 слой) / 640 |
+| Loss | RNN-T, mean_batch |
+| Tokenizer | SentencePiece Unigram, 1024 токена |
+| Optimizer / scheduler | AdamW / CosineAnnealing |
+| Peak LR / warmup | 0.005 / 15000 шагов |
+| Optimizer steps | 80000 |
+| GPU / strategy | 2 × V100 или A100 / DDP |
+| Precision | V100: 16-mixed; A100: bf16-mixed |
+| Batch size / accumulation | 16 / 64 |
+| Global batch size | 2048 (номинально) |
+| Seed | 42 |
+| Checkpoint averaging | 5 последних весовых checkpoint, интервал 1000 шагов |
 
-## GPU benchmark и текущий прогресс
+В статье использовались 32 GPU. Здесь global batch size = 16 × 2 × 64; на границах эпох возможны неполные batch.
 
-| Показатель | V100 × 2 | A100 × 2 |
-|---|---:|---:|
-| Benchmark job | 4654912 (failed: Numba signature mismatch) | 4654913 (pending) |
-| Full job | 4665073 (running) | 4654913 (pending; маршрутизирован на full запуск) |
-| Optimizer steps | 9 400 / 80 000 (11,75%) | — |
-| Peak allocated, GiB/GPU | 13,85 | — |
-| Последняя оценка median step, s | 17,36 | — |
-| Последние 100 логированных полных шагов, median s | 33,48 | — |
-| Latest saved checkpoint step | 9 399 | — |
+## Данные
 
-V100 работает, но сравнение GPU пока невозможно: первый 20-step benchmark не завершился, A100 не стартовала. На графике логированных шагов виден переход примерно от 21 к 33–34 s/step. Последние 100 измеренных обновлений в callback и последние 100 логированных полных шагов — разные выборки: логирование раз в 5 шагов может искажать оценку скорости. Оценка оставшихся 409 compute hours не гарантирует срок завершения. Выбор GPU после сопоставимого измерения.
+LibriSpeech 960h. Фильтрация train по длительности: 0.1–20 s.
 
-## Обучение и валидация
-
-| Метрика | Значение |
+| Split | Записи |
 |---|---:|
-| Accumulated loss, первый → последний logged step | 1308,90 → 29,65 |
-| Dev-clean WER, latest (best) | 3,326% (3,298%) |
-| Dev-other WER, latest (best) | 8,819% (8,819%) |
-| Validation passes | 68 |
-| Последний validation step | 9384 |
-| Learning rate | 0,00313346 (warmup) |
+| Train-960 | 281187 |
+| Dev-clean | 2703 |
+| Dev-other | 2864 |
+| Test-clean | 2620 |
+| Test-other | 2939 |
 
-![V100 training curves](figures/v100/4665073_r0/training.png)
+До фильтрации: 281241 train-запись (961.05 h); после — 281187 (960.71 h). Пересечений дикторов при аудите не обнаружено.
+
+[Dataset audit](dataset_audit.json) · [Манифесты](manifests_summary.json)
+
+## GPU benchmark
+
+[Конфиг V100](benchmark/v100/configs/benchmark.yaml) · [Конфиг A100](benchmark/a100/configs/benchmark.yaml)
+
+V100 benchmark (job 4654912) завершился ошибкой Numba signature mismatch; на момент снимка A100 не стартовала (job 4654913). Сопоставимых результатов GPU benchmark пока нет.
+
+| Показатель V100 × 2 (full) | Значение |
+|---|---:|
+| Peak allocated, GiB/GPU | 13.85 |
+| Median step, s (последние 100 измеренных обновлений) | 17.36 |
+| Median step, s (последние 100 логированных полных шагов) | 33.48 |
+
+Показатели времени рассчитаны по разным выборкам и не являются результатом сопоставимого GPU-бенчмарка.
 
 ![V100 performance curves](figures/v100/4665073_r0/performance.png)
 
-Графики взяты из TensorBoard. Validation WER переведён из долей в проценты; TensorBoard step для validation отличается от `trainer.global_step` на 1. Loss убывает; среди сохранённых значений нет NaN/Inf. Периодические провалы accumulated loss требуют учёта неполных накоплений на границе эпох. Validation loss не логируется (`compute_eval_loss: false`). Test WER ещё не измерялся; вывод о воспроизведении Table 4 преждевременен.
+## Результаты обучения
 
-[Скалярные значения TensorBoard](figures/v100/4665073_r0/scalars.csv) · [Метрики](metrics.json) · [События обучения](training_events.jsonl)
+Промежуточный снимок V100, run `4665073_r0`.
+
+| Метрика | Значение |
+|---|---:|
+| Optimizer steps | 9400 / 80000 (11.75%) |
+| Accumulated loss, первый → последний logged step | 1308.90 → 29.65 |
+| Dev-clean WER, % (latest / best) | 3.33 / 3.30 |
+| Dev-other WER, % (latest / best) | 8.82 / 8.82 |
+| Validation passes | 68 |
+| Последний validation step | 9384 |
+| Learning rate | 0.00313346 |
+
+![V100 training curves](figures/v100/4665073_r0/training.png)
+
+Графики — снимок TensorBoard на 22.12.2026. Validation WER переведён в проценты; validation loss не вычисляется (`compute_eval_loss: false`).
+
+[Метрики](metrics.json) · [Скалярные значения TensorBoard](figures/v100/4665073_r0/scalars.csv) · [События обучения](training_events.jsonl)
+
+## Вывод
+
+На опубликованном снимке loss снизился, dev-clean WER достиг 3.30%, dev-other — 8.82%. Обучение, checkpoint averaging и оценка на test-clean/test-other ещё не завершены. Сравнение с Table 4 возможно после итоговой оценки.
 
 ## Воспроизведение
 
-[Requirements](../../requirements/requirements.txt) · [HPC environment](../../requirements/environment.json) · [Training script](../../scripts/train_full.py) · [V100 Slurm](../../slurm/full_v100.sbatch) · [A100 Slurm](../../slurm/full_a100.sbatch)
+- [Зависимости](../../requirements/requirements.txt) · [Окружение](../../requirements/environment.json)
+- [Скрипт обучения](../../scripts/train_full.py) · [Slurm V100](../../slurm/full_v100.sbatch) · [Slurm A100](../../slurm/full_a100.sbatch)
 
-### Онлайн-мониторинг TensorBoard
-
-При запуске обучения `TensorBoardLogger` записывает события в `$CODEC_WORKSPACE/tensorboard/EXP-003/full/<gpu>/<run_id>`. Для живого просмотра открой SSH-сессию с пробросом порта (пример для настроенного SSH-алиаса HPC), затем активируй окружение и запусти TensorBoard на узле, где разрешено его выполнение:
-
-```bash
-ssh -L 6006:127.0.0.1:6006 hse-cluster
-# На HPC, в окружении nemo312:
-tensorboard --logdir "$CODEC_WORKSPACE/tensorboard/EXP-003/full" --host 127.0.0.1 --port 6006
-```
-
-На компьютере открой `http://localhost:6006/`. Значение `CODEC_WORKSPACE` должно указывать на то же внешнее хранилище, что и при запуске обучения. При необходимости включи автоматическое обновление в TensorBoard. Закрытие панели не останавливает Slurm job. PNG в README — фиксированный снимок для отчётности, а не live dashboard. Если политика кластера запрещает TensorBoard на login node, требуется разрешённый интерактивный узел и соответствующий SSH-туннель.
-
-Для нового запуска: подготовить LibriSpeech-манифесты (сначала `scripts/prepare_librispeech.py --data-root /path/to/LibriSpeech`, затем `scripts/prepare_librispeech_train.py --data-root /path/to/LibriSpeech`), tokenizer `data/tokenizers/unigram_1024_ls` и пустое внешнее хранилище. Точный скрипт обучения tokenizer в архиве отсутствует. Slurm-шаблоны адаптированы под корень репозитория и не проверялись повторным запуском.
+Для нового запуска: подготовить LibriSpeech и tokenizer `data/tokenizers/unigram_1024_ls`. Исходная recipe tokenizer не сохранена. Slurm-шаблоны после переноса не проверялись повторным запуском.
 
 ```bash
-# Только для нового запуска при готовых данных, не для активного job.
+python scripts/prepare_librispeech.py --data-root /path/to/LibriSpeech
+python scripts/prepare_librispeech_train.py --data-root /path/to/LibriSpeech
+
 export NEMO_ENV=/path/to/nemo312
 export CODEC_WORKSPACE=/path/to/new-workspace
-export SBATCH_ACCOUNT=your-slurm-account
 mkdir -p "$CODEC_WORKSPACE" experiments/EXP-003_training_ls/full/v100/logs
 sbatch slurm/full_v100.sbatch
 ```
 
-В опубликованных training YAML абсолютные пути заменены относительными. SHA256 исходного V100 YAML хранится в `metrics.json`: изменение конфигурации меняет digest, поэтому для resume уже запущенного HPC-эксперимента следует использовать оригинальный файл с кластера, а не опубликованный YAML.
-
-Графики можно обновить из нового audit ZIP локально:
-
-```bash
-python -m pip install -r requirements/requirements-plot.txt
-python scripts/plot_tensorboard.py /path/to/asr_repo_audit.zip --output experiments/EXP-003_training_ls/figures
-```
-
-Скрипт извлекает `simple_value` scalar events Lightning; разные run IDs остаются раздельными. Сырые event-файлы не нужны в Git. Окончательный test после checkpoint averaging ещё предстоит.
+Для resume действующего эксперимента использовать оригинальные HPC YAML и tokenizer, а не опубликованные YAML с изменёнными путями. SHA256 конфигураций сохранены в `metrics.json`.
