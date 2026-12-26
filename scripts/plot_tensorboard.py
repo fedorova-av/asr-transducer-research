@@ -6,7 +6,9 @@ an active writer are ignored and reported. The archive CRC is checked first.
 """
 import argparse
 import csv
+import json
 import math
+import statistics
 import struct
 import warnings
 import zipfile
@@ -111,16 +113,112 @@ def plots(group, out, run):
     fig.savefig(out / 'performance.png', dpi=160); plt.close(fig)
 
 
+def export_history(archive, history_path, out):
+    """Export JSON events, preserving run boundaries and stripping HPC paths."""
+    events = []
+    for name in sorted(archive.namelist()):
+        path = Path(name)
+        if path.parent.name != 'events' or path.suffix != '.jsonl':
+            continue
+        for line in archive.read(name).splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            for key in ('checkpoint', 'path'):
+                value = row.get(key)
+                if isinstance(value, str) and '/checkpoints/' in value:
+                    row[key] = '$CODEC_WORKSPACE/checkpoints/' + value.split('/checkpoints/', 1)[1]
+            events.append(row)
+    if not events:
+        raise ValueError('No JSONL training events found')
+    events.sort(key=lambda e: e['time'])
+    history_path.parent.mkdir(parents=True, exist_ok=True)
+    with history_path.open('w', encoding='utf-8') as f:
+        for row in events:
+            f.write(json.dumps(row, ensure_ascii=False, allow_nan=False) + '\n')
+
+    runs = defaultdict(list)
+    for row in events:
+        runs[row['run']].append(row)
+    out.mkdir(parents=True, exist_ok=True)
+
+    def series(rows, event, key, factor=1, full_batch=False):
+        points = []
+        for row in rows:
+            if row['event'] != event or (full_batch and row.get('samples') != 2048):
+                continue
+            value = (row['metrics'] if event == 'validation' else row).get(key)
+            if isinstance(value, (int, float)) and math.isfinite(value):
+                points.append((row['step'], value * factor))
+        return points
+
+    def plot_runs(ax, event, key, label, color, factor=1, full_batch=False, smooth=False):
+        for i, (run, rows) in enumerate(runs.items()):
+            points = series(rows, event, key, factor, full_batch)
+            if not points:
+                continue
+            x, y = zip(*points)
+            if smooth:
+                ax.plot(x, y, color=color, alpha=.12, linewidth=.55)
+                y = [statistics.median(y[max(0, j-19):j+1]) for j in range(len(y))]
+            ax.plot(x, y, color=color, linewidth=1.4, linestyle='-' if i == 0 else '--',
+                    label=f'{label} | {run}')
+
+    def finish(ax):
+        for i, rows in enumerate(runs.values()):
+            if i:
+                start = next((r['step'] for r in rows if r['event'] == 'restore'), None)
+                if start is not None:
+                    ax.axvline(start, color='#64748b', alpha=.6, linestyle=':', linewidth=1)
+        ax.set_xlabel('Optimizer step')
+        ax.grid(alpha=.18)
+        ax.legend(fontsize=8, loc='best')
+
+    fig, axes = plt.subplots(2, 2, figsize=(12, 7.6), layout='constrained')
+    a, b, c, d = axes.flat
+    plot_runs(a, 'step', 'accumulated_loss', 'Accumulated loss', '#2563a6', full_batch=True)
+    a.set(yscale='log', title='Full-batch training loss (log scale)')
+    plot_runs(b, 'validation', 'dev_clean_val_wer', 'dev-clean', '#2563a6', 100)
+    plot_runs(b, 'validation', 'dev_other_val_wer', 'dev-other', '#d97706', 100)
+    b.set(yscale='log', title='Validation WER (log scale)', ylabel='WER (%)')
+    b.set_yticks([2, 3, 5, 10, 20, 50, 100], labels=['2', '3', '5', '10', '20', '50', '100'])
+    plot_runs(c, 'step', 'lr', 'Learning rate', '#7560ae')
+    c.set(title='Learning rate', ylabel='LR')
+    plot_runs(d, 'step', 'max_allocated_gib', 'Peak allocated', '#16856a')
+    d.set(title='Peak GPU allocated (max across ranks)', ylabel='GiB')
+    for ax in axes.flat:
+        finish(ax)
+    fig.suptitle('EXP-003 | V100 | training history (through last logged step)', fontsize=15, fontweight='bold')
+    fig.savefig(out / 'training.png', dpi=160)
+    plt.close(fig)
+
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), layout='constrained')
+    plot_runs(axes[0], 'step', 'step_seconds', 'Step duration', '#2563a6', full_batch=True, smooth=True)
+    plot_runs(axes[1], 'step', 'samples_per_sec', 'Throughput', '#16856a', full_batch=True, smooth=True)
+    axes[0].set(title='Logged full-batch step duration', ylabel='Seconds')
+    axes[1].set(title='Logged full-batch throughput', ylabel='Samples / second')
+    for ax in axes:
+        finish(ax)
+    fig.suptitle('EXP-003 | V100 | performance history (rolling median: 20 logged steps)',
+                 fontsize=14, fontweight='bold')
+    fig.savefig(out / 'performance.png', dpi=160)
+    plt.close(fig)
+    print(f'History: {len(events)} events, {len(runs)} runs')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--history', type=Path, help='Export JSONL events and combined history figures')
     args = parser.parse_args()
     runs = defaultdict(list)
     with zipfile.ZipFile(args.archive) as z:
         bad = z.testzip()
         if bad:
             raise ValueError(f'Corrupt archive member: {bad}')
+        if args.history:
+            export_history(z, args.history, args.output / 'v100')
         for name in sorted(z.namelist()):
             path = Path(name)
             if path.name.startswith('events.out.tfevents') and 'full' in path.parts:

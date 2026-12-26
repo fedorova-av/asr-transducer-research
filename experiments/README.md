@@ -15,3 +15,5 @@
 | [EXP-003](EXP-003_training_ls/) | Fast Conformer Large LS (from scratch) | — | — | — | — |
 
 RTF для EXP-001 и EXP-002 получен по первоначальному протоколу оценки.
+
+EXP-003 — промежуточная валидация от 26.12.2026, step 28428: dev-clean WER 2.50%, dev-other WER 6.62%. Лучшие dev WER 2.40% (step 25944) и 6.45% (step 28014) соответственно. Последний resume-checkpoint — step 28463; возобновление на 4 V100 в очереди. Test WER ещё не измерен. [Подробности](EXP-003_training_ls/).

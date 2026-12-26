@@ -1,32 +1,95 @@
 {
-  "snapshot_utc": "2026-12-22T11:35:31Z",
-  "run_id": "4665073_r0",
-  "status": "running_at_snapshot",
-  "gpu": "2 x Tesla V100-SXM2-32GB",
-  "a100_status": "pending_priority",
-  "optimizer_step": 9400,
+  "snapshot_date": "2026-12-26",
+  "latest_event_utc": "2026-12-26T10:19:48.347115+00:00",
+  "run_id": "4680012_r0",
+  "status": "pending_resume",
+  "gpu": "2 x Tesla V100-SXM2-32GB (last measured run)",
+  "a100_status": "cancelled",
+  "optimizer_step": 28495,
   "target_steps": 80000,
-  "validation_count": 68,
-  "latest_validation_step": 9384,
+  "validation_count": 207,
+  "latest_validation_step": 28428,
   "latest_wer_percent": {
-    "dev_clean_val_wer": 3.3260442316532135,
-    "dev_other_val_wer": 8.818795531988144
+    "dev_clean_val_wer": 2.502802386879921,
+    "dev_other_val_wer": 6.622438877820969
   },
   "best_wer_percent": {
-    "dev_clean_val_wer": 3.298480436205864,
-    "dev_other_val_wer": 8.818795531988144
+    "dev_clean_val_wer": 2.399897016584873,
+    "dev_other_val_wer": 6.451676040887833
+  },
+  "best_wer_step": {
+    "dev_clean_val_wer": 25944,
+    "dev_other_val_wer": 28014
   },
   "initial_accumulated_loss": 1308.8974609375,
-  "latest_accumulated_loss": 29.649221420288086,
+  "latest_accumulated_loss": 23.6795654296875,
   "nonfinite_logged_loss_count": 0,
-  "peak_allocated_gib_per_gpu": 13.852447986602783,
-  "latest_lr": 0.003133457769482035,
-  "latest_saved_step": 9399,
-  "elapsed_training_hours": 54.64596966703733,
-  "recent_step_median_seconds_all_updates": 17.363289929926395,
-  "remaining_compute_hours_estimate": 408.9475747085595,
-  "recent_logged_full_batch_step_median_seconds": 33.476216859184206,
+  "nonfinite_training_failures": 1,
+  "peak_allocated_gib_per_gpu": 13.858134269714355,
+  "latest_lr": 0.0045381298639848595,
+  "latest_saved_step": 28463,
+  "latest_logged_step_seconds": 17.375325211323798,
+  "latest_logged_samples_per_sec": 117.86829743280335,
+  "elapsed_training_hours": 149.1971309506231,
+  "elapsed_definition": "sum of first-to-last recorded event intervals per run; excludes gap between runs",
+  "latest_job_elapsed": "3-21:53:19",
+  "recent_step_median_seconds_all_updates": 17.432329057250172,
+  "remaining_compute_hours_estimate": 252.0831726897987,
+  "remaining_estimate_step": 28450,
+  "remaining_estimate_gpu_count": 2,
+  "recent_logged_full_batch_step_median_seconds": 17.381503679789603,
+  "performance_by_run": {
+    "4665073_r0": {
+      "logged_full_batch_steps_in_window": 100,
+      "step_median_seconds": 33.47849438386038,
+      "throughput_median_samples_per_sec": 61.17359928846622,
+      "event_elapsed_hours": 55.44191941671901,
+      "validation_count": 70,
+      "latest_validation_step": 9534,
+      "latest_wer_percent": {
+        "dev_clean_val_wer": 3.280104324221611,
+        "dev_other_val_wer": 9.09554809331894
+      }
+    },
+    "4680012_r0": {
+      "logged_full_batch_steps_in_window": 100,
+      "step_median_seconds": 17.381503679789603,
+      "throughput_median_samples_per_sec": 117.8264037454851,
+      "event_elapsed_hours": 93.75521153390407,
+      "validation_count": 137,
+      "latest_validation_step": 28428,
+      "latest_wer_percent": {
+        "dev_clean_val_wer": 2.502802386879921,
+        "dev_other_val_wer": 6.622438877820969
+      }
+    }
+  },
+  "test_wer_percent": null,
+  "resume": {
+    "job_id": 4699878,
+    "state": "PENDING",
+    "reason": "Priority",
+    "estimated_start_cluster_time": "2026-12-28T00:22:20",
+    "time_limit_days": 20,
+    "checkpoint_step": 28463,
+    "checkpoint_epoch": 206,
+    "verified_finite_state_dict": true,
+    "verified_finite_optimizer_states": true,
+    "verified_config_sha256": true,
+    "amp_scale": 32768.0,
+    "gpu_count": 4,
+    "batch_size_per_gpu": 16,
+    "accumulate_grad_batches": 32,
+    "effective_batch_size": 2048,
+    "precision": "16-mixed",
+    "rnnt_loss_force_float32": true,
+    "fused_batch_size": 8,
+    "gradient_clip_norm": 1.0,
+    "checkpoint_interval_minutes": 5,
+    "numerical_retries": 2,
+    "performance_validated": false
+  },
   "original_config_sha256": "84e4b09a6b04b65178711238fd489e549634ca6df1398e998dbeba691ae4f09d",
   "published_config_sha256": "c8dfe4343855412a3fada8a62367184b9a161e8d68c7cb993c453d20a8648231",
-  "source": "HPC audit ZIP; events.jsonl and TensorBoard"
+  "source": "EXP003_20261226.zip: both complete JSONL event streams and TensorBoard; Slurm sacct/squeue, checkpoint inspection"
 }

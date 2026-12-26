@@ -1,4 +1,4 @@
-"""EXP-003. Start with srun (two tasks on one node)."""
+"""EXP-003. Start with srun (two or four tasks on one node)."""
 import os
 import sys
 import time
@@ -16,7 +16,8 @@ if GPU not in ("v100", "a100"):
     raise ValueError(GPU)
 JOB = os.environ["SLURM_JOB_ID"]
 RESTART = int(os.getenv("SLURM_RESTART_COUNT", "0"))
-RUN = f"{JOB}_r{RESTART}"
+RETRY = int(os.getenv("NUMERICAL_RETRY", "0"))
+RUN = f"{JOB}_r{RESTART}" + (f"_n{RETRY}" if RETRY else "")
 WS = Path(os.environ["CODEC_WORKSPACE"])
 BASE = ROOT / "experiments/EXP-003_training_ls/full" / GPU
 CFG = BASE / "configs/training.yaml"
@@ -35,8 +36,9 @@ for d in (RES, AVG, DONE.parent, OUT):
 if DONE.exists() or STOP.exists():
     print("Completed or stopped by user", flush=True)
     sys.exit(0)
-if os.getenv("SLURM_NTASKS") != "2":
-    raise RuntimeError("Expected two Slurm tasks")
+WORLD_SIZE = int(os.environ["SLURM_NTASKS"])
+if WORLD_SIZE not in (2, 4):
+    raise RuntimeError("Expected 2 or 4 Slurm tasks")
 print("FULL TRAINING", GPU, RUN, "rank", RANK, flush=True)
 
 import torch
@@ -103,7 +105,7 @@ class Control(pl.Callback):
         self.end = int(os.environ.get("SLURM_JOB_END_TIME", "0"))
         if self.end <= 0:
             # Fallback for clusters without SLURM_JOB_END_TIME.
-            self.end = START + (3 if GPU == "a100" else 720)*3600 - 120
+            self.end = START + (3 if GPU == "a100" else 480)*3600 - 120
         self.deadline = self.end - 60*int(c.shutdown_margin_minutes)
         self.reason = ""
         self.samples = 0
@@ -119,7 +121,7 @@ class Control(pl.Callback):
 
     def on_train_start(self, trainer, pl_module):
         name = torch.cuda.get_device_name(pl_module.device)
-        if GPU not in name.lower() or trainer.world_size != 2:
+        if GPU not in name.lower() or trainer.world_size != WORLD_SIZE:
             raise RuntimeError(f"Unexpected GPU or world size: {name}, {trainer.world_size}")
         if trainer.global_step != self.initial:
             raise RuntimeError(f"Expected step {self.initial}, got {trainer.global_step}")
@@ -135,6 +137,34 @@ class Control(pl.Callback):
         loss = outputs.get("loss") if isinstance(outputs, dict) else outputs
         if torch.is_tensor(loss):
             self.losses.append(loss.detach().float().mean())
+        bad = torch.zeros((), dtype=torch.int32, device=pl_module.device)
+        if torch.is_tensor(loss):
+            bad = (~torch.isfinite(loss.detach()).all()).to(torch.int32)
+
+        local_bad = bad.clone()
+        dist.all_reduce(bad, op=dist.ReduceOp.MAX)
+
+        if bad.item():
+            if local_bad.item():
+                print(json.dumps({
+                    "event": "nonfinite_microbatch",
+                    "rank": RANK,
+                    "step": step,
+                    "batch_idx": batch_idx,
+                    "audio_lengths": batch[1].detach().cpu().tolist(),
+                    "text_lengths": batch[3].detach().cpu().tolist()
+                }), flush=True)
+
+            if t.is_global_zero:
+                write(OUT / "NONFINITE.json", {
+                    "step": step,
+                    "batch_idx": batch_idx,
+                    "run": RUN
+                })
+
+            t.strategy.barrier()
+            raise RuntimeError("Non-finite microbatch loss")
+
         if step == self.prev:
             return
         self.prev = step
@@ -149,6 +179,12 @@ class Control(pl.Callback):
             dist.all_reduce(value)
             loss_sum = value.item()/t.world_size
             if not torch.isfinite(value).item():
+                if t.is_global_zero:
+                    write(OUT / "NONFINITE.json", {
+                        "step": step,
+                        "run": RUN
+                    })
+                t.strategy.barrier()
                 raise RuntimeError("Non-finite training loss")
             self.losses.clear()
         torch.cuda.synchronize(device)
@@ -177,7 +213,7 @@ class Control(pl.Callback):
         if t.is_global_zero:
             reason = ("done" if step >= target else "manual" if STOP.exists()
                       else "time" if time.time() >= self.deadline else "")
-            periodic = now-self.saved >= 60*c.checkpoint_interval_minutes
+            periodic = now-self.saved >= 60*5
             flags = (reason, periodic)
         reason, periodic = t.strategy.broadcast(flags, src=0)
         scheduled = step % int(c.averaging_interval_steps) == 0
@@ -224,10 +260,29 @@ def main():
     pl.seed_everything(int(c.seed), workers=True)
     controller = Control(initial)
     params = resolve_trainer_cfg(cfg.trainer)
+    params["log_every_n_steps"] = 100
+    params["gradient_clip_val"] = 1.0
+    params["gradient_clip_algorithm"] = "norm"
+    event("stability_config", gradient_clip_val=1.0, checkpoint_interval_minutes=5, retry=RETRY)
+    params["devices"] = WORLD_SIZE
+    params["accumulate_grad_batches"] = 2048 // (cfg.model.train_ds.batch_size * WORLD_SIZE)
+    event("runtime_config", log_every_n_steps=100,
+          devices=WORLD_SIZE,
+          accumulate_grad_batches=params["accumulate_grad_batches"])
     params["logger"] = TensorBoardLogger(str(WS/"tensorboard/EXP-003/full"),
                                          name=GPU, version=RUN)
     trainer = pl.Trainer(**params, callbacks=[controller])
+    cfg.model.joint.fused_batch_size = 8
     model = EncDecRNNTBPEModel(cfg=cfg.model, trainer=trainer)
+
+    previous_force_fp32 = model.loss._force_float32
+    model.loss._force_float32 = True
+
+    event("rnnt_precision",
+          backend=type(model.loss._loss).__name__,
+          previous_force_float32=previous_force_fp32,
+          force_float32=model.loss._force_float32,
+          fused_batch_size=cfg.model.joint.fused_batch_size)
     event("restore", checkpoint=resume, step=initial)
     trainer.fit(model, ckpt_path=str(resume) if resume else None, weights_only=False)
     if RANK != 0:

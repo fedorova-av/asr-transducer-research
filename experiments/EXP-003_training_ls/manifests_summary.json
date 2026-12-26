@@ -2,46 +2,73 @@
   {
     "file": "dev-all.json",
     "records": 5567,
-    "bytes": 1347134
+    "bytes": 1347134,
+    "relative_path": "data/manifests/dev-all.json",
+    "sha256": "acbac7abd20cb65b044d2905fb7f89b7e680d791ef8a426ce40167ed3d55ac0c",
+    "sha256_verified_date": "2026-12-26"
   },
   {
     "file": "dev-clean.json",
     "records": 2703,
-    "bytes": 673547
+    "bytes": 673547,
+    "relative_path": "data/manifests/dev-clean.json",
+    "sha256": "f4a2fa241aaec97b1a6dbbd1838f347233239a4139d5c40b2b94fc8583726f27",
+    "sha256_verified_date": "2026-12-26"
   },
   {
     "file": "dev-other.json",
     "records": 2864,
-    "bytes": 673587
+    "bytes": 673587,
+    "relative_path": "data/manifests/dev-other.json",
+    "sha256": "7b25082c4f55daa58388080a0d1fee575432a1e12eaeb6bdab33fa80cd61bd58",
+    "sha256_verified_date": "2026-12-26"
   },
   {
     "file": "test-clean.json",
     "records": 2620,
-    "bytes": 655592
+    "bytes": 655592,
+    "relative_path": "data/manifests/test-clean.json",
+    "sha256": "1d3772bcd698bba444df474ddd31ce111f6a732290e727e9f8af652fd029fa69",
+    "sha256_verified_date": "2026-12-26"
   },
   {
     "file": "test-other.json",
     "records": 2939,
-    "bytes": 694412
+    "bytes": 694412,
+    "relative_path": "data/manifests/test-other.json",
+    "sha256": "201c64d9105be1efa831bd5c186782d599457e7fef237a886c30b3f37a4d6bac",
+    "sha256_verified_date": "2026-12-26"
   },
   {
     "file": "train-960.json",
     "records": 281241,
-    "bytes": 91650725
+    "bytes": 91650725,
+    "relative_path": "data/manifests/train-960.json",
+    "sha256": "03d7531f6f11935ff6519f377f131c7ff104e04193292397da397d6d76253a5a",
+    "sha256_verified_date": "2026-12-26"
   },
   {
     "file": "train-clean-100.json",
     "records": 28539,
-    "bytes": 9515163
+    "bytes": 9515163,
+    "relative_path": "data/manifests/train-clean-100.json",
+    "sha256": "bb9f5b28c17055e57251e242be70ec6ab78f5e9d583cee400b7dbca970bfa2e7",
+    "sha256_verified_date": "2026-12-26"
   },
   {
     "file": "train-clean-360.json",
     "records": 104014,
-    "bytes": 34620817
+    "bytes": 34620817,
+    "relative_path": "data/manifests/train-clean-360.json",
+    "sha256": "c9789471088cca9a2c1214ea093898b0b2a2b13e0f12233fa4edc696216b6761",
+    "sha256_verified_date": "2026-12-26"
   },
   {
     "file": "train-other-500.json",
     "records": 148688,
-    "bytes": 47514745
+    "bytes": 47514745,
+    "relative_path": "data/manifests/train-other-500.json",
+    "sha256": "ec75ad8c2e60d22aae826079cf2f612b4b40f093441e543c589ed966f54f9b7d",
+    "sha256_verified_date": "2026-12-26"
   }
 ]

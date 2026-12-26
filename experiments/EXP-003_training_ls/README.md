@@ -1,6 +1,6 @@
 # EXP-003 — Fast Conformer Transducer Large LS (from scratch)
 
-Статус: обучение не завершено.
+Статус на 26.12.2026: обучение прервано на 2 V100, возобновление на 4 V100 поставлено в очередь (Slurm job `4699878`).
 
 ## Цель
 
@@ -22,36 +22,97 @@
 | Learning rate | 0.005 |
 | Warmup steps | 15000 |
 | Optimizer steps | 80000 |
-| GPU | 2 × V100 / A100 |
+| GPU | 2 × V100 до остановки; 4 × V100 для resume |
 | Precision | 16-mixed / bf16-mixed |
 | Batch size | 16 |
-| Gradient accumulation | 64 |
+| Gradient accumulation | 64 → 32 при переходе на 4 GPU |
 | Global batch size | 2048 (номинально) |
 | Seed | 42 |
 | Checkpoint averaging | Last 5 |
 
-В статье использовались 32 GPU, в эксперименте — 2 GPU с DDP и накоплением градиентов.
+В статье использовались 32 GPU, в эксперименте — DDP и накопление градиентов с global batch size 2048. Исходный YAML сохранён для resume; фактические параметры нового запуска переопределяются в `train_full.py`.
 
-[Статистика датасета](dataset_audit.json)
+[Статистика датасета](dataset_audit.json) · [Манифесты и их расположение](#манифесты)
 
 ## Результаты
 
-Промежуточные результаты V100 на 22.12.2026.
+Промежуточные результаты V100 на 26.12.2026 (job `4680012`, 2 × V100 32 GB).
 
 | Метрика | Значение |
 |---|---:|
-| Optimizer steps | 9400 / 80000 |
-| Dev-clean WER, % ↓ (best) | 3.30 |
-| Dev-other WER, % ↓ (best) | 8.82 |
-| Peak GPU allocated, GiB | 13.85 |
+| Last logged optimizer step | 28495 / 80000 |
+| Last resume checkpoint | 28463 / 80000 |
+| Last validation step | 28428 |
+| Dev-clean WER, % ↓ | 2.50 |
+| Dev-other WER, % ↓ | 6.62 |
+| Best dev-clean WER, % ↓ | 2.40 (step 25944) |
+| Best dev-other WER, % ↓ | 6.45 (step 28014) |
+| Accumulated loss (last logged step) | 23.68 |
+| Step duration (last logged step), s | 17.38 |
+| Throughput (last logged step), samples/s | 117.87 |
+| Peak GPU allocated per rank, GiB | 13.86 |
 
-![Training curves](figures/v100/4665073_r0/training.png)
+WER указан по dev split; лучшие значения получены на разных шагах, не обязательно соответствуют сохранённым checkpoint. Результаты нового запуска на 4 GPU и test split ещё не получены.
 
-![Performance curves](figures/v100/4665073_r0/performance.png)
+### Графики
+
+История до последнего logged step 28495. Вертикальная пунктирная линия (step 9534) отмечает resume и изменение частоты логирования; данные двух запусков отображены отдельными линиями.
+
+![Training curves](figures/v100/training.png)
+
+![Performance curves](figures/v100/performance.png)
+
+| Performance на 2 V100 | До оптимизации логирования | После оптимизации |
+|---|---:|---:|
+| Median logged full-batch step, s | 33.48 | 17.38 |
+| Median throughput, samples/s | 61.17 | 117.83 |
+
+Медианы последних 100 залогированных полных батчей каждого запуска. Длительность шага по логам снизилась на 48.1%, throughput вырос в 1.93 раза; это наблюдение по различным стадиям обучения, а не сопоставимый контролируемый GPU benchmark.
 
 Сопоставимый GPU benchmark и итоговая оценка на test-clean/test-other пока не проведены.
 
-[Метрики](metrics.json) · [Скаляры TensorBoard](figures/v100/4665073_r0/scalars.csv) · [События обучения](training_events.jsonl)
+[Метрики](metrics.json) · [События обучения](training_events.jsonl) · [Run 4665073_r0](figures/v100/4665073_r0/) · [Run 4680012_r0](figures/v100/4680012_r0/)
+
+Графики воспроизводятся из HPC-архива `EXP003_20261226.zip` (JSONL и TensorBoard):
+
+```bash
+python scripts/plot_tensorboard.py /path/to/EXP003_20261226.zip \
+  --output experiments/EXP-003_training_ls/figures \
+  --history experiments/EXP-003_training_ls/training_events.jsonl
+```
+
+## Возобновление обучения
+
+Job `4680012` завершился с `RuntimeError: Non-finite training loss`. Последний resume-checkpoint `step_00028463.ckpt` проверен: веса, состояния оптимизатора и SHA256 исходной конфигурации корректны. Точная первопричина NaN/Inf не установлена.
+
+| Параметр | До 26.12 | Resume 26.12 |
+|---|---:|---:|
+| V100 / DDP ranks | 2 | 4 |
+| Gradient accumulation | 64 | 32 |
+| Effective batch size | 2048 | 2048 |
+| RNN-T loss precision | Автоматическая | FP32 |
+| Fused batch size | 16 | 8 |
+| Gradient clipping (norm) | 0 | 1.0 |
+| Resume checkpoint interval | 15 min | 5 min |
+| Slurm time limit | 30 days | 20 days |
+
+Добавлены проверка loss на каждом микробатче (после backward), диагностика DDP rank и длин последовательностей, до двух повторных попыток при численной ошибке. A100 benchmark `4654913` отменён. [История запусков и изменений](run_history.md).
+
+## Манифесты
+
+Манифесты JSONL находятся на HPC в `~/codec-ssl/data/manifests/` и не включаются в Git из-за размера и локальных путей к аудио. Ниже указаны пути относительно этой директории.
+
+| Split | Manifest | Records |
+|---|---|---:|
+| Train | `train-960.json` | 281241 (281187 после фильтрации) |
+| Dev-clean | `dev-clean.json` | 2703 |
+| Dev-other | `dev-other.json` | 2864 |
+| Test-clean | `test-clean.json` | 2620 |
+| Test-other | `test-other.json` | 2939 |
+
+[Сводка манифестов](manifests_summary.json) содержит относительные пути, число записей и размеры по аудиту, а также SHA256 всех девяти файлов, полученные на HPC 26.12.2026.
+
+[Подготовка train](../../scripts/prepare_librispeech_train.py) · [Подготовка dev/test](../../scripts/prepare_librispeech.py)
 
 ## Воспроизведение
 
@@ -61,6 +122,6 @@
 - [Скрипт обучения](../../scripts/train_full.py)
 - [Slurm V100](../../slurm/full_v100.sbatch) · [Slurm A100](../../slurm/full_a100.sbatch)
 
-Для нового запуска необходимы подготовленные манифесты и tokenizer. Исходная recipe tokenizer не сохранена. Slurm-шаблоны после переноса не проверялись повторным запуском.
+Для нового запуска необходимы подготовленные манифесты и tokenizer. Исходная recipe tokenizer не сохранена. Конфигурация resume на 4 V100 поставлена в очередь, но фактическое обучение по ней ещё не началось.
 
 Для resume используются оригинальная конфигурация HPC и исходный tokenizer.
