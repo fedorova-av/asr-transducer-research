@@ -8,7 +8,6 @@ import argparse
 import csv
 import json
 import math
-import statistics
 import struct
 import warnings
 import zipfile
@@ -75,7 +74,60 @@ def scalars(data):
         warnings.warn(f'Ignored {len(data)-pos} trailing bytes')
 
 
-def plots(group, out, run):
+def window_performance(runs, out, title, target_steps=80000, global_batch_size=2048):
+    """Use complete windows of 100 measured full-batch updates, not sampled logs.
+
+    train_full.py records remaining_compute_hours as mean(recent) *
+    (target_steps - step) / 3600. Invert this formula to recover the mean.
+    Aggregate throughput is total samples / total measured step time.
+    """
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), layout='constrained')
+    for i, (run, rows) in enumerate(runs.items()):
+        points = []
+        for row in rows:
+            if row['event'] != 'estimate' or row['measured'] != 100:
+                continue
+            step = row['step']
+            if step >= target_steps:
+                continue
+            mean = row['remaining_compute_hours'] * 3600 / (target_steps - step)
+            if math.isfinite(mean) and mean > 0:
+                points.append((step, mean))
+        if not points:
+            continue
+        x, y = zip(*points)
+        throughput = [global_batch_size / value for value in y]
+        style = '-' if i == 0 else '--'
+        axes[0].plot(x, y, color='#2563a6', linestyle=style, linewidth=1.6,
+                     label=f'{run}: {y[-1]:.2f} s (last window)')
+        axes[1].plot(x, throughput, color='#16856a', linestyle=style, linewidth=1.6,
+                     label=f'{run}: {throughput[-1]:.2f} samples/s (last window)')
+        if i:
+            resume = next((r['step'] for r in rows if r['event'] == 'restore'), None)
+            logging = next((r.get('log_every_n_steps') for r in rows if r['event'] == 'runtime_config'), None)
+            if resume is not None:
+                transition = f'Resume: step {resume:,}'
+                if logging is not None:
+                    transition += f'; log every {logging}'
+                for ax in axes:
+                    ax.axvline(resume, color='#64748b', alpha=.7, linestyle=':', linewidth=1,
+                               label=transition)
+    axes[0].set(title='Mean optimizer step duration', ylabel='Seconds')
+    axes[1].set(title=f'Effective throughput ({global_batch_size} / mean duration)', ylabel='Samples / second')
+    for ax, loc in zip(axes, ('upper right', 'lower right')):
+        ax.set_xlabel('Optimizer step')
+        ax.grid(alpha=.18)
+        handles, labels = ax.get_legend_handles_labels()
+        if handles:
+            ax.legend(fontsize=8, loc=loc)
+        else:
+            ax.text(.5, .5, 'Complete timing windows unavailable', transform=ax.transAxes, ha='center')
+    fig.suptitle(f'{title} | rolling window: 100 full-batch updates', fontsize=14, fontweight='bold')
+    fig.savefig(out / 'performance.png', dpi=160)
+    plt.close(fig)
+
+
+def plots(group, out, run, history=None, target_steps=80000, global_batch_size=2048):
     def line(ax, tag, label, factor=1, **kw):
         points = sorted(group.get(tag, []))
         points = [(s, v*factor) for s, v in points if math.isfinite(v)]
@@ -102,6 +154,12 @@ def plots(group, out, run):
     fig.suptitle(f'EXP-003 | {run} | training snapshot', fontsize=15, fontweight='bold')
     fig.savefig(out / 'training.png', dpi=160); plt.close(fig)
 
+    if history:
+        window_performance(history, out, f'EXP-003 | {run} | performance', target_steps, global_batch_size)
+        return
+
+    # Older archives can lack the all-update timing estimates. Do not compare
+    # these sampled TensorBoard values as overall training throughput.
     fig, axes = plt.subplots(1, 2, figsize=(11, 3.8), layout='constrained')
     line(axes[0], 'perf/step_seconds', 'Step duration', color='#2563a6')
     line(axes[1], 'perf/samples_per_sec', 'Throughput', color='#16856a')
@@ -109,11 +167,11 @@ def plots(group, out, run):
     axes[1].set(title='Logged throughput', ylabel='Samples / second')
     for ax in axes:
         ax.set_xlabel('TensorBoard global step'); ax.grid(alpha=.18)
-    fig.suptitle(f'EXP-003 | {run} | performance snapshot', fontsize=15, fontweight='bold')
+    fig.suptitle(f'EXP-003 | {run} | sampled logs only (not overall throughput)', fontsize=14, fontweight='bold')
     fig.savefig(out / 'performance.png', dpi=160); plt.close(fig)
 
 
-def export_history(archive, history_path, out):
+def export_history(archive, history_path, out, target_steps=80000, global_batch_size=2048):
     """Export JSON events, preserving run boundaries and stripping HPC paths."""
     events = []
     for name in sorted(archive.namelist()):
@@ -145,22 +203,19 @@ def export_history(archive, history_path, out):
     def series(rows, event, key, factor=1, full_batch=False):
         points = []
         for row in rows:
-            if row['event'] != event or (full_batch and row.get('samples') != 2048):
+            if row['event'] != event or (full_batch and row.get('samples') != global_batch_size):
                 continue
             value = (row['metrics'] if event == 'validation' else row).get(key)
             if isinstance(value, (int, float)) and math.isfinite(value):
                 points.append((row['step'], value * factor))
         return points
 
-    def plot_runs(ax, event, key, label, color, factor=1, full_batch=False, smooth=False):
+    def plot_runs(ax, event, key, label, color, factor=1, full_batch=False):
         for i, (run, rows) in enumerate(runs.items()):
             points = series(rows, event, key, factor, full_batch)
             if not points:
                 continue
             x, y = zip(*points)
-            if smooth:
-                ax.plot(x, y, color=color, alpha=.12, linewidth=.55)
-                y = [statistics.median(y[max(0, j-19):j+1]) for j in range(len(y))]
             ax.plot(x, y, color=color, linewidth=1.4, linestyle='-' if i == 0 else '--',
                     label=f'{label} | {run}')
 
@@ -192,18 +247,9 @@ def export_history(archive, history_path, out):
     fig.savefig(out / 'training.png', dpi=160)
     plt.close(fig)
 
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), layout='constrained')
-    plot_runs(axes[0], 'step', 'step_seconds', 'Step duration', '#2563a6', full_batch=True, smooth=True)
-    plot_runs(axes[1], 'step', 'samples_per_sec', 'Throughput', '#16856a', full_batch=True, smooth=True)
-    axes[0].set(title='Logged full-batch step duration', ylabel='Seconds')
-    axes[1].set(title='Logged full-batch throughput', ylabel='Samples / second')
-    for ax in axes:
-        finish(ax)
-    fig.suptitle('EXP-003 | V100 | performance history (rolling median: 20 logged steps)',
-                 fontsize=14, fontweight='bold')
-    fig.savefig(out / 'performance.png', dpi=160)
-    plt.close(fig)
+    window_performance(runs, out, 'EXP-003 | V100 | performance history', target_steps, global_batch_size)
     print(f'History: {len(events)} events, {len(runs)} runs')
+    return runs
 
 
 def main():
@@ -211,14 +257,18 @@ def main():
     parser.add_argument('archive', type=Path)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--history', type=Path, help='Export JSONL events and combined history figures')
+    parser.add_argument('--target-steps', type=int, default=80000)
+    parser.add_argument('--global-batch-size', type=int, default=2048)
     args = parser.parse_args()
     runs = defaultdict(list)
+    history = {}
     with zipfile.ZipFile(args.archive) as z:
         bad = z.testzip()
         if bad:
             raise ValueError(f'Corrupt archive member: {bad}')
         if args.history:
-            export_history(z, args.history, args.output / 'v100')
+            history = export_history(z, args.history, args.output / 'v100', args.target_steps,
+                                     args.global_batch_size)
         for name in sorted(z.namelist()):
             path = Path(name)
             if path.name.startswith('events.out.tfevents') and 'full' in path.parts:
@@ -237,7 +287,8 @@ def main():
         group = defaultdict(list)
         for step, _, tag, value in rows:
             group[tag].append((step, value))
-        plots(group, out, f'{gpu.upper()} / {run}')
+        plots(group, out, f'{gpu.upper()} / {run}', {run: history[run]} if run in history else None,
+              args.target_steps, args.global_batch_size)
         print(f'{gpu}/{run}: {len(rows)} scalars, {len(group)} tags')
 
 

@@ -48,8 +48,8 @@
 | Best dev-clean WER, % ↓ | 2.40 (step 25944) |
 | Best dev-other WER, % ↓ | 6.45 (step 28014) |
 | Accumulated loss (last logged step) | 23.68 |
-| Step duration (last logged step), s | 17.38 |
-| Throughput (last logged step), samples/s | 117.87 |
+| Mean step duration (last 100 full-batch updates), s | 17.60 |
+| Effective throughput (last 100 full-batch updates), samples/s | 116.34 |
 | Peak GPU allocated per rank, GiB | 13.86 |
 
 WER указан по dev split; лучшие значения получены на разных шагах, не обязательно соответствуют сохранённым checkpoint. Результаты нового запуска на 4 GPU и test split ещё не получены.
@@ -64,10 +64,15 @@ WER указан по dev split; лучшие значения получены 
 
 | Performance на 2 V100 | До оптимизации логирования | После оптимизации |
 |---|---:|---:|
-| Median logged full-batch step, s | 33.48 | 17.38 |
-| Median throughput, samples/s | 61.17 | 117.83 |
+| `log_every_n_steps` | 5 | 100 |
+| Последний estimate step | 9500 | 28450 |
+| Mean step duration (100 full-batch updates), s | 20.61 | 17.60 |
+| Median step duration (100 full-batch updates), s | 17.35 | 17.43 |
+| Effective throughput, samples/s | 99.37 | 116.34 |
 
-Медианы последних 100 залогированных полных батчей каждого запуска. Длительность шага по логам снизилась на 48.1%, throughput вырос в 1.93 раза; это наблюдение по различным стадиям обучения, а не сопоставимый контролируемый GPU benchmark.
+График производительности построен по скользящим окнам из 100 фактически измеренных полных optimizer steps, включая шаги с greedy WER decoding. Среднее время восстановлено из событий `estimate`: `remaining_compute_hours × 3600 / (80000 − step)`. Throughput — `2048 / mean_step_seconds`. Неполные окна в начале запуска исключены. Среднее время шага снизилось на 14.6%, effective throughput вырос на 17.1% (1.17×). Это сравнение стадий обучения, а не контролируемый GPU benchmark или end-to-end wall-clock throughput.
+
+Скрипт регистрировал отдельные события `step` преимущественно через каждые 5 обновлений. При исходном `log_every_n_steps=5` эта выборка совпадала с дорогостоящим вычислением training WER и завышала оценку среднего времени. После resume на шаге 9534 логирование WER выполняется через 100 шагов; сравнение по всем обновлениям исключает это смещение выборки. Исходные скаляры сохранены для диагностики.
 
 Сопоставимый GPU benchmark и итоговая оценка на test-clean/test-other пока не проведены.
 

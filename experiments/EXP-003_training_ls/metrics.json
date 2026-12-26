@@ -40,27 +40,45 @@
   "recent_logged_full_batch_step_median_seconds": 17.381503679789603,
   "performance_by_run": {
     "4665073_r0": {
-      "logged_full_batch_steps_in_window": 100,
-      "step_median_seconds": 33.47849438386038,
-      "throughput_median_samples_per_sec": 61.17359928846622,
       "event_elapsed_hours": 55.44191941671901,
       "validation_count": 70,
       "latest_validation_step": 9534,
       "latest_wer_percent": {
         "dev_clean_val_wer": 3.280104324221611,
         "dev_other_val_wer": 9.09554809331894
+      },
+      "full_update_window": {
+        "estimate_step": 9500,
+        "measured_full_batch_updates": 100,
+        "mean_step_seconds": 20.610193169265987,
+        "median_step_seconds": 17.349013563711196,
+        "effective_throughput_samples_per_sec": 99.36830689457035
+      },
+      "sampled_logs_only": {
+        "logged_full_batch_steps_in_window": 100,
+        "step_median_seconds": 33.47849438386038,
+        "throughput_median_samples_per_sec": 61.17359928846622
       }
     },
     "4680012_r0": {
-      "logged_full_batch_steps_in_window": 100,
-      "step_median_seconds": 17.381503679789603,
-      "throughput_median_samples_per_sec": 117.8264037454851,
       "event_elapsed_hours": 93.75521153390407,
       "validation_count": 137,
       "latest_validation_step": 28428,
       "latest_wer_percent": {
         "dev_clean_val_wer": 2.502802386879921,
         "dev_other_val_wer": 6.622438877820969
+      },
+      "full_update_window": {
+        "estimate_step": 28450,
+        "measured_full_batch_updates": 100,
+        "mean_step_seconds": 17.60425648270175,
+        "median_step_seconds": 17.432329057250172,
+        "effective_throughput_samples_per_sec": 116.33550113362644
+      },
+      "sampled_logs_only": {
+        "logged_full_batch_steps_in_window": 100,
+        "step_median_seconds": 17.381503679789603,
+        "throughput_median_samples_per_sec": 117.8264037454851
       }
     }
   },
@@ -91,5 +109,18 @@
   },
   "original_config_sha256": "84e4b09a6b04b65178711238fd489e549634ca6df1398e998dbeba691ae4f09d",
   "published_config_sha256": "c8dfe4343855412a3fada8a62367184b9a161e8d68c7cb993c453d20a8648231",
-  "source": "EXP003_20261226.zip: both complete JSONL event streams and TensorBoard; Slurm sacct/squeue, checkpoint inspection"
+  "source": "EXP003_20261226.zip: both complete JSONL event streams and TensorBoard; Slurm sacct/squeue, checkpoint inspection",
+  "performance_comparison": {
+    "method": "last complete estimate window per run: mean over 100 full-batch updates, recovered from remaining_compute_hours * 3600 / (target_steps - step); throughput = 2048 / mean_step_seconds",
+    "before_run": "4665073_r0",
+    "after_run": "4680012_r0",
+    "before_log_every_n_steps": 5,
+    "after_log_every_n_steps": 100,
+    "mean_step_time_reduction_percent": 14.584708944148584,
+    "effective_throughput_increase_percent": 17.07505619176772,
+    "effective_throughput_ratio": 1.1707505619176772,
+    "qualification": "observed comparison across training stages, not controlled benchmark; sampled_logs_only is affected by correlation between sample logging and WER decoding"
+  },
+  "recent_step_mean_seconds_all_updates": 17.60425648270175,
+  "recent_effective_throughput_samples_per_sec": 116.33550113362644
 }
