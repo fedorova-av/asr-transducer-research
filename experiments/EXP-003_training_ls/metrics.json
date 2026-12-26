@@ -122,5 +122,15 @@
     "qualification": "observed comparison across training stages, not controlled benchmark; sampled_logs_only is affected by correlation between sample logging and WER decoding"
   },
   "recent_step_mean_seconds_all_updates": 17.60425648270175,
-  "recent_effective_throughput_samples_per_sec": 116.33550113362644
+  "recent_effective_throughput_samples_per_sec": 116.33550113362644,
+  "epochs": {
+    "optimizer_steps_per_epoch_observed": 138,
+    "completed_epochs": 206,
+    "current_epoch_one_based": 207,
+    "last_validation_step": 28428,
+    "checkpoint_steps_into_current_epoch": 35,
+    "last_logged_steps_into_current_epoch": 67,
+    "approximate_target_epochs": 580,
+    "qualification": "completed count confirmed by checkpoint epoch (zero-indexed); optimizer steps per epoch inferred from validation events on two V100; target epochs approximate because training terminates at max_steps and world size changes on resume"
+  }
 }

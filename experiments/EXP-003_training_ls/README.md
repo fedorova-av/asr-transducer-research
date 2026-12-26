@@ -42,6 +42,10 @@
 |---|---:|
 | Last logged optimizer step | 28495 / 80000 |
 | Last resume checkpoint | 28463 / 80000 |
+| Completed epochs | 206 |
+| Current epoch (checkpoint) | 207 |
+| Optimizer steps per epoch (observed, 2 V100) | 138 |
+| Approximate target epochs | 580 |
 | Last validation step | 28428 |
 | Dev-clean WER, % ↓ | 2.50 |
 | Dev-other WER, % ↓ | 6.62 |
@@ -52,11 +56,13 @@
 | Effective throughput (last 100 full-batch updates), samples/s | 116.34 |
 | Peak GPU allocated per rank, GiB | 13.86 |
 
+206 полных эпох подтверждены значением `epoch=206` в checkpoint (нумерация с нуля). Последняя регулярная валидация — step 28428; checkpoint сохранён через 35 обновлений 207-й эпохи, последний logged step — через 67. Цель задана в optimizer steps, поэтому число запланированных эпох приблизительное.
+
 WER указан по dev split; лучшие значения получены на разных шагах, не обязательно соответствуют сохранённым checkpoint. Результаты нового запуска на 4 GPU и test split ещё не получены.
 
 ### Графики
 
-История до последнего logged step 28495. Вертикальная пунктирная линия (step 9534) отмечает resume и изменение частоты логирования; данные двух запусков отображены отдельными линиями.
+История до последнего logged step 28495. Вертикальная пунктирная линия (step 9534) отмечает resume и изменение частоты логирования; сплошная линия `Before optimization (log every 5)` соответствует run `4665073_r0`, пунктирная `After optimization (log every 100)` — run `4680012_r0`.
 
 ![Training curves](figures/v100/training.png)
 

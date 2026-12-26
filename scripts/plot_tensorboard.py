@@ -19,6 +19,18 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 
+# Human-readable stage labels for the archived EXP-003 runs. Keep technical
+# identifiers in directory names, scalar data, and training history.
+RUN_STAGE_LABELS = {
+    '4665073_r0': 'Before optimization (log every 5)',
+    '4680012_r0': 'After optimization (log every 100)',
+}
+
+
+def stage_label(run):
+    return RUN_STAGE_LABELS.get(run, run)
+
+
 def varint(data, pos):
     value = 0
     for shift in range(0, 70, 7):
@@ -98,16 +110,17 @@ def window_performance(runs, out, title, target_steps=80000, global_batch_size=2
         x, y = zip(*points)
         throughput = [global_batch_size / value for value in y]
         style = '-' if i == 0 else '--'
+        stage = stage_label(run)
         axes[0].plot(x, y, color='#2563a6', linestyle=style, linewidth=1.6,
-                     label=f'{run}: {y[-1]:.2f} s (last window)')
+                     label=f'{stage}: {y[-1]:.2f} s (last)')
         axes[1].plot(x, throughput, color='#16856a', linestyle=style, linewidth=1.6,
-                     label=f'{run}: {throughput[-1]:.2f} samples/s (last window)')
+                     label=f'{stage}: {throughput[-1]:.2f} (last)')
         if i:
             resume = next((r['step'] for r in rows if r['event'] == 'restore'), None)
             logging = next((r.get('log_every_n_steps') for r in rows if r['event'] == 'runtime_config'), None)
             if resume is not None:
-                transition = f'Resume: step {resume:,}'
-                if logging is not None:
+                transition = f'Resume at step {resume:,}'
+                if logging is not None and run not in RUN_STAGE_LABELS:
                     transition += f'; log every {logging}'
                 for ax in axes:
                     ax.axvline(resume, color='#64748b', alpha=.7, linestyle=':', linewidth=1,
@@ -217,7 +230,7 @@ def export_history(archive, history_path, out, target_steps=80000, global_batch_
                 continue
             x, y = zip(*points)
             ax.plot(x, y, color=color, linewidth=1.4, linestyle='-' if i == 0 else '--',
-                    label=f'{label} | {run}')
+                    label=f'{label} | {stage_label(run)}')
 
     def finish(ax):
         for i, rows in enumerate(runs.values()):
@@ -243,7 +256,10 @@ def export_history(archive, history_path, out, target_steps=80000, global_batch_
     d.set(title='Peak GPU allocated (max across ranks)', ylabel='GiB')
     for ax in axes.flat:
         finish(ax)
-    fig.suptitle('EXP-003 | V100 | training history (through last logged step)', fontsize=15, fontweight='bold')
+    title = 'EXP-003 | V100 | training history'
+    if set(RUN_STAGE_LABELS).issubset(runs):
+        title += ' | logging optimized at step 9,534'
+    fig.suptitle(title, fontsize=15, fontweight='bold')
     fig.savefig(out / 'training.png', dpi=160)
     plt.close(fig)
 
@@ -287,7 +303,7 @@ def main():
         group = defaultdict(list)
         for step, _, tag, value in rows:
             group[tag].append((step, value))
-        plots(group, out, f'{gpu.upper()} / {run}', {run: history[run]} if run in history else None,
+        plots(group, out, f'{gpu.upper()} | {stage_label(run)}', {run: history[run]} if run in history else None,
               args.target_steps, args.global_batch_size)
         print(f'{gpu}/{run}: {len(rows)} scalars, {len(group)} tags')
 
